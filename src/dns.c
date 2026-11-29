@@ -62,6 +62,16 @@ static const u16 sDnsForcedMaps[] =
     MAP_CELADON_CITY_CONDOMINIUMS_ROOF,
 };
 
+/* Maps that are not affected by the DNS during the day, but get the full night filter at night
+ * (the same darkness as outdoor maps like Viridian Forest). */
+static const u16 sDnsNightOnlyMaps[] =
+{
+    MAP_POKEMON_MANSION_1F,
+    MAP_POKEMON_MANSION_2F,
+    MAP_POKEMON_MANSION_3F,
+    MAP_POKEMON_MANSION_B1F,
+};
+
 /* Maps whose weather changes at night (night hours are the ones of IsDnsNightTime).
  * The night weather is only used inside the area between minX-maxX and minY-maxY (both included,
  * editor coords), so it can be limited to a part of the map. Outside that area (or during the day)
@@ -253,10 +263,27 @@ static bool8 IsRtcWorking(void)
     return !(RtcGetErrorStatus() & (RTC_INIT_ERROR | RTC_ERR_FLAG_MASK));
 }
 
+static bool8 IsDnsNightOnlyMap(void)
+{
+    u32 i;
+    u16 mapId = (gSaveBlock1Ptr->location.mapGroup << 8) | gSaveBlock1Ptr->location.mapNum;
+
+    for (i = 0; i < ARRAY_COUNT(sDnsNightOnlyMaps); i++)
+    {
+        if (sDnsNightOnlyMaps[i] == mapId)
+            return TRUE;
+    }
+    return FALSE;
+}
+
+// Uses gLocalTime, so the time must have been read recently (see DnsUpdate)
 static bool8 IsMapDnsException(void)
 {
     u32 i;
     u16 mapId = (gSaveBlock1Ptr->location.mapGroup << 8) | gSaveBlock1Ptr->location.mapNum;
+
+    if (IsDnsNightOnlyMap())
+        return !IsDnsNightTime();
 
     for (i = 0; i < ARRAY_COUNT(sDnsForcedMaps); i++)
     {
@@ -396,6 +423,8 @@ static u16 GetDnsFilter(void)
         break;
     }
     minutesIn += gLocalTime.minutes;
+    if (IsDnsNightOnlyMap())
+        return FILTER_ID(TIME_NIGHT, TRANSITION_MINUTES);
     return FILTER_ID(timeLapse, min(minutesIn, TRANSITION_MINUTES));
 }
 
@@ -463,21 +492,32 @@ static void UpdateLightsForTime(void)
 void DnsUpdate(void)
 {
     u16 filter;
+    bool8 timeRefreshed = FALSE;
 
-    if (!IsRtcWorking() || IsMapDnsException())
+    if (!IsRtcWorking())
     {
         sDnsActive = FALSE;
         return;
     }
 
+    // The time is refreshed even in maps without the DNS, so maps that are only
+    // affected at night (sDnsNightOnlyMaps) notice when the night starts.
     if (sRtcRefreshTimer == 0)
     {
         RtcCalcLocalTime();
         sRtcRefreshTimer = RTC_REFRESH_FRAMES;
-        if (!gMain.inBattle)
-            UpdateNightWeather();
+        timeRefreshed = TRUE;
     }
     sRtcRefreshTimer--;
+
+    if (IsMapDnsException())
+    {
+        sDnsActive = FALSE;
+        return;
+    }
+
+    if (timeRefreshed && !gMain.inBattle)
+        UpdateNightWeather();
 
     filter = GetDnsFilter();
     if (filter != sCurrentFilter || !sFilterLutsReady)
@@ -630,10 +670,12 @@ static void SetLightsInBuffers(const struct MapLayout *mapLayout, bool8 lightsOn
 void DnsLoadMapLights(const struct MapLayout *mapLayout)
 {
     sLightsInBuffers = FALSE;
-    if (!IsRtcWorking() || IsMapDnsException())
+    if (!IsRtcWorking())
         return;
 
     RtcCalcLocalTime();
+    if (IsMapDnsException())
+        return;
     if (ShouldLightsBeOn())
         SetLightsInBuffers(mapLayout, TRUE);
 }

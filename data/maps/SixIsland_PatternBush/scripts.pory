@@ -1,5 +1,6 @@
 mapscripts SixIsland_PatternBush_MapScripts {
     MAP_SCRIPT_ON_TRANSITION: SixIsland_PatternBush_OnTransition
+    MAP_SCRIPT_ON_RESUME: MushroomPatch_OnResume
 }
 
 script SixIsland_PatternBush_OnTransition {

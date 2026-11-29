@@ -7,6 +7,7 @@ mapscripts Route16_MapScripts {
 }
 
 script Route16_OnResume {
+    special(RefreshMushroomPatchesOnMap)
     call_if_set(FLAG_SYS_SPECIAL_WILD_BATTLE, Route16_EventScript_RemoveSnorlax)
     end
 }

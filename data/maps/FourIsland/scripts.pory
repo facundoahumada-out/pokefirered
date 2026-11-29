@@ -3,6 +3,7 @@ mapscripts FourIsland_MapScripts {
     MAP_SCRIPT_ON_FRAME_TABLE [
         VAR_MAP_SCENE_FOUR_ISLAND, 0: FourIsland_EventScript_RivalScene
     ]
+    MAP_SCRIPT_ON_RESUME: MushroomPatch_OnResume
 }
 
 script FourIsland_OnTransition {

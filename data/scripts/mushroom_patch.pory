@@ -36,5 +36,5 @@ script EventScript_MushroomPatch_BagFull {
 // fade-in, so a still-cooling-down patch gets hidden again with no visible flicker.
 script MushroomPatch_OnResume {
     special(RefreshMushroomPatchesOnMap)
-    return
+    end
 }

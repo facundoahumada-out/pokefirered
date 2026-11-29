@@ -1,5 +1,6 @@
 mapscripts ThreeIsland_BerryForest_MapScripts {
     MAP_SCRIPT_ON_TRANSITION: ThreeIsland_BerryForest_OnTransition
+    MAP_SCRIPT_ON_RESUME: MushroomPatch_OnResume
 }
 
 script ThreeIsland_BerryForest_OnTransition {

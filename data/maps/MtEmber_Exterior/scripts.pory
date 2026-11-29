@@ -1,6 +1,7 @@
 mapscripts MtEmber_Exterior_MapScripts {
     MAP_SCRIPT_ON_TRANSITION: MtEmber_Exterior_OnTransition
     MAP_SCRIPT_ON_LOAD: MtEmber_Exterior_OnLoad
+    MAP_SCRIPT_ON_RESUME: MushroomPatch_OnResume
 }
 
 script MtEmber_Exterior_OnTransition {

@@ -1,5 +1,6 @@
 mapscripts SixIsland_RuinValley_MapScripts {
     MAP_SCRIPT_ON_LOAD: SixIsland_RuinValley_OnLoad
+    MAP_SCRIPT_ON_RESUME: MushroomPatch_OnResume
 }
 
 script SixIsland_RuinValley_OnLoad {

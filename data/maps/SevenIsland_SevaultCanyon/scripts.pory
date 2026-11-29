@@ -1,4 +1,6 @@
-mapscripts SevenIsland_SevaultCanyon_MapScripts {}
+mapscripts SevenIsland_SevaultCanyon_MapScripts {
+    MAP_SCRIPT_ON_RESUME: MushroomPatch_OnResume
+}
 
 script SevenIsland_SevaultCanyon_EventScript_RouteSign {
     msgbox(SevenIsland_SevaultCanyon_Text_RouteSign, MSGBOX_SIGN)

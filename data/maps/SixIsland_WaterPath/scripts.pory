@@ -1,4 +1,6 @@
-mapscripts SixIsland_WaterPath_MapScripts {}
+mapscripts SixIsland_WaterPath_MapScripts {
+    MAP_SCRIPT_ON_RESUME: MushroomPatch_OnResume
+}
 
 script SixIsland_WaterPath_EventScript_HornWantedSign {
     msgbox(SixIsland_WaterPath_Text_WantedUltimateHorn, MSGBOX_SIGN)

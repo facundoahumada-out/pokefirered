@@ -1,5 +1,6 @@
 mapscripts ViridianForest_MapScripts {
     MAP_SCRIPT_ON_TRANSITION: ViridianForest_OnTransition
+    MAP_SCRIPT_ON_RESUME: MushroomPatch_OnResume
 }
 
 script ViridianForest_OnTransition {

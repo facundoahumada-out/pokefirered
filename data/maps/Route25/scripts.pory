@@ -1,4 +1,6 @@
-mapscripts Route25_MapScripts {}
+mapscripts Route25_MapScripts {
+    MAP_SCRIPT_ON_RESUME: MushroomPatch_OnResume
+}
 
 script Route25_EventScript_SeaCottageSign {
     msgbox(Route25_Text_SeaCottageSign, MSGBOX_SIGN)

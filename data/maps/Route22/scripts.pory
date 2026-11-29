@@ -1,4 +1,6 @@
-mapscripts Route22_MapScripts {}
+mapscripts Route22_MapScripts {
+    MAP_SCRIPT_ON_RESUME: MushroomPatch_OnResume
+}
 
 script Route22_EventScript_EarlyRivalTriggerTop {
     lockall

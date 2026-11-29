@@ -1,4 +1,6 @@
-mapscripts Route2_MapScripts {}
+mapscripts Route2_MapScripts {
+    MAP_SCRIPT_ON_RESUME: MushroomPatch_OnResume
+}
 
 script Route2_EventScript_RouteSign {
     msgbox(Route2_Text_RouteSign, MSGBOX_SIGN)

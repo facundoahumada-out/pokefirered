@@ -1,1 +1,3 @@
-mapscripts TwoIsland_CapeBrink_MapScripts {}
+mapscripts TwoIsland_CapeBrink_MapScripts {
+    MAP_SCRIPT_ON_RESUME: MushroomPatch_OnResume
+}

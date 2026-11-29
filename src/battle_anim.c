@@ -16,7 +16,7 @@
     battle_anim_script.inc and used in battle_anim_scripts.s
 */
 
-#define ANIM_SPRITE_INDEX_COUNT 8
+#define ANIM_SPRITE_INDEX_COUNT 32 // also holds the tags loaded automatically by createsprite
 
 EWRAM_DATA static const u8 *sBattleAnimScriptPtr = NULL;
 EWRAM_DATA static const u8 *sBattleAnimScriptRetAddr = NULL;
@@ -36,7 +36,7 @@ EWRAM_DATA static u16 sSoundAnimFramesToWait = 0;
 EWRAM_DATA static u8 sMonAnimTaskIdArray[2] = {0};
 EWRAM_DATA u8 gAnimMoveTurn = 0;
 EWRAM_DATA static u8 sAnimBackgroundFadeState = 0;
-EWRAM_DATA static u16 sAnimMoveIndex = 0; // Set but unused.
+EWRAM_DATA u16 gAnimMoveIndex = 0; // also used by animations ported from pokeemerald-expansion
 EWRAM_DATA u8 gBattleAnimAttacker = 0;
 EWRAM_DATA u8 gBattleAnimTarget = 0;
 EWRAM_DATA u16 gAnimBattlerSpecies[MAX_BATTLERS_COUNT] = {0};
@@ -104,6 +104,8 @@ static void Cmd_visible(void);
 static void Cmd_teamattack_moveback(void);
 static void Cmd_teamattack_movefwd(void);
 static void Cmd_stopsound(void);
+static void Cmd_createspriteontargets(void);
+static void Cmd_createspriteontargets_onpos(void);
 
 #include "data/battle_anim.h"
 
@@ -157,6 +159,9 @@ static void (*const sScriptCmdTable[])(void) =
     Cmd_teamattack_moveback,  // 0x2D
     Cmd_teamattack_movefwd,   // 0x2E
     Cmd_stopsound,            // 0x2F
+    Cmd_nop,                  // 0x30 createvisualtaskontargets (expansion, not ported)
+    Cmd_createspriteontargets,       // 0x31 (expansion)
+    Cmd_createspriteontargets_onpos, // 0x32 (expansion)
 };
 
 void ClearBattleAnimationVars(void)
@@ -184,7 +189,7 @@ void ClearBattleAnimationVars(void)
     sMonAnimTaskIdArray[1] = TASK_NONE;
     gAnimMoveTurn = 0;
     sAnimBackgroundFadeState = 0;
-    sAnimMoveIndex = 0;
+    gAnimMoveIndex = 0;
     gBattleAnimAttacker = 0;
     gBattleAnimTarget = 0;
     gAnimCustomPanning = 0;
@@ -212,9 +217,9 @@ void LaunchBattleAnimation(const u8 *const animsTable[], u16 tableId, bool8 isMo
     }
 
     if (!isMoveAnim)
-        sAnimMoveIndex = 0;
+        gAnimMoveIndex = 0;
     else
-        sAnimMoveIndex = tableId;
+        gAnimMoveIndex = tableId;
 
     for (i = 0; i < ANIM_ARGS_COUNT; i++)
         gBattleAnimArgs[i] = 0;
@@ -341,6 +346,72 @@ static void Cmd_unloadspritegfx(void)
     ClearSpriteIndex(GET_TRUE_SPRITE_INDEX(index));
 }
 
+static bool8 IsAnimSpriteTag(u16 tag)
+{
+    return tag >= ANIM_SPRITES_START && GET_TRUE_SPRITE_INDEX(tag) < ARRAY_COUNT(gBattleAnimPicTable);
+}
+
+// Like pokeemerald-expansion: createsprite loads the template's graphics if the
+// script didn't do it with loadspritegfx. They are freed when the animation ends.
+static void TryLoadAnimSpriteAssets(const struct SpriteTemplate *template);
+static bool8 IsAnimSpriteTag(u16 tag);
+
+// Used by code ported from pokeemerald-expansion: load one anim tag's graphics or
+// palette if needed (freed when the animation ends)
+bool32 TryLoadGfx(u32 tag)
+{
+    if (IsAnimSpriteTag(tag) && GetSpriteTileStartByTag(tag) == 0xFFFF)
+    {
+        LoadCompressedSpriteSheetUsingHeap(&gBattleAnimPicTable[GET_TRUE_SPRITE_INDEX(tag)]);
+        AddSpriteIndex(GET_TRUE_SPRITE_INDEX(tag));
+    }
+    return TRUE;
+}
+
+bool32 TryLoadPal(u32 tag)
+{
+    if (IsAnimSpriteTag(tag) && IndexOfSpritePaletteTag(tag) == 0xFF)
+    {
+        LoadCompressedSpritePaletteUsingHeap(&gBattleAnimPaletteTable[GET_TRUE_SPRITE_INDEX(tag)]);
+        AddSpriteIndex(GET_TRUE_SPRITE_INDEX(tag));
+    }
+    return TRUE;
+}
+
+// Used by code ported from pokeemerald-expansion: frees the tag's graphics
+// when the animation ends
+void RegisterAnimSpriteTag(u16 tag)
+{
+    if (IsAnimSpriteTag(tag))
+        AddSpriteIndex(GET_TRUE_SPRITE_INDEX(tag));
+}
+
+// Used by code ported from pokeemerald-expansion
+bool32 TryLoadSpriteAssets(const struct SpriteTemplate *template)
+{
+    TryLoadAnimSpriteAssets(template);
+    return TRUE;
+}
+
+static void TryLoadAnimSpriteAssets(const struct SpriteTemplate *template)
+{
+    u16 tileTag = template->tileTag;
+    u16 palTag = template->paletteTag;
+
+    if (IsAnimSpriteTag(tileTag) && GetSpriteTileStartByTag(tileTag) == 0xFFFF)
+    {
+        LoadCompressedSpriteSheetUsingHeap(&gBattleAnimPicTable[GET_TRUE_SPRITE_INDEX(tileTag)]);
+        if (IndexOfSpritePaletteTag(tileTag) == 0xFF)
+            LoadCompressedSpritePaletteUsingHeap(&gBattleAnimPaletteTable[GET_TRUE_SPRITE_INDEX(tileTag)]);
+        AddSpriteIndex(GET_TRUE_SPRITE_INDEX(tileTag));
+    }
+    if (palTag != tileTag && IsAnimSpriteTag(palTag) && IndexOfSpritePaletteTag(palTag) == 0xFF)
+    {
+        LoadCompressedSpritePaletteUsingHeap(&gBattleAnimPaletteTable[GET_TRUE_SPRITE_INDEX(palTag)]);
+        AddSpriteIndex(GET_TRUE_SPRITE_INDEX(palTag));
+    }
+}
+
 // Create sprite from template and init data array with varargs
 // args: template, flags, va_args
 // flags:
@@ -368,6 +439,8 @@ static void Cmd_createsprite(void)
         gBattleAnimArgs[i] = T1_READ_16(sBattleAnimScriptPtr);
         sBattleAnimScriptPtr += 2;
     }
+
+    TryLoadAnimSpriteAssets(template);
 
     if (argVar & ANIMSPRITE_IS_TARGET)
     {
@@ -1722,4 +1795,90 @@ static void Cmd_stopsound(void)
     m4aMPlayStop(&gMPlayInfo_SE1);
     m4aMPlayStop(&gMPlayInfo_SE2);
     sBattleAnimScriptPtr++;
+}
+
+// ---------------------------------------------------------------------------
+// Ported from pokeemerald-expansion: create a sprite on every target of a
+// spread move (both foes, or foes + ally). For single-target moves it behaves
+// like createsprite. The battle engine here has no extended battler ids, so the
+// sprite is created while gBattleAnimTarget temporarily points at each target
+// (sprite callbacks read it when they initialise).
+// ---------------------------------------------------------------------------
+static u8 GetAnimSpreadTargets(u8 *targets)
+{
+    u8 i, count = 0;
+    u8 moveTarget = gBattleMoves[gAnimMoveIndex].target;
+
+    if (!IsDoubleBattle() || !(moveTarget & (MOVE_TARGET_BOTH | MOVE_TARGET_FOES_AND_ALLY)))
+        return 0;
+    for (i = 0; i < gBattlersCount; i++)
+    {
+        if (i == gBattleAnimAttacker || !IsBattlerSpritePresent(i))
+            continue;
+        if ((moveTarget & MOVE_TARGET_BOTH) && GetBattlerSide(i) == GetBattlerSide(gBattleAnimAttacker))
+            continue;
+        targets[count++] = i;
+    }
+    return count;
+}
+
+static void CreateSpriteOnAnimTargets(bool8 overwriteArg)
+{
+    const struct SpriteTemplate *template;
+    u8 argVar, battlerArgIndex, argsCount, i, numTargets;
+    u8 targets[MAX_BATTLERS_COUNT];
+    u8 savedTarget = gBattleAnimTarget;
+    s16 subpriority;
+
+    sBattleAnimScriptPtr++;
+    template = (const struct SpriteTemplate *)(T2_READ_32(sBattleAnimScriptPtr));
+    sBattleAnimScriptPtr += 4;
+    argVar = *sBattleAnimScriptPtr++;
+    battlerArgIndex = *sBattleAnimScriptPtr++;
+    argsCount = *sBattleAnimScriptPtr++;
+    for (i = 0; i < argsCount; i++)
+    {
+        gBattleAnimArgs[i] = T1_READ_16(sBattleAnimScriptPtr);
+        sBattleAnimScriptPtr += 2;
+    }
+
+    TryLoadAnimSpriteAssets(template);
+
+    numTargets = GetAnimSpreadTargets(targets);
+    if (numTargets == 0)
+    {
+        targets[0] = gBattleAnimTarget;
+        numTargets = 1;
+    }
+
+    for (i = 0; i < numTargets; i++)
+    {
+        gBattleAnimTarget = targets[i];
+        if (overwriteArg && battlerArgIndex < ANIM_ARGS_COUNT)
+            gBattleAnimArgs[battlerArgIndex] = ANIM_TARGET;
+
+        if (argVar & ANIMSPRITE_IS_TARGET)
+            subpriority = GetBattlerSpriteSubpriority(gBattleAnimTarget) + (s8)(((argVar & 0x7F) >= 64) ? (argVar & 0x7F) - 64 : -(argVar & 0x7F));
+        else
+            subpriority = GetBattlerSpriteSubpriority(gBattleAnimAttacker) + (s8)(((argVar & 0x7F) >= 64) ? (argVar & 0x7F) - 64 : -(argVar & 0x7F));
+        if (subpriority < 3)
+            subpriority = 3;
+
+        if (CreateSpriteAndAnimate(template,
+                                   GetBattlerSpriteCoord(gBattleAnimTarget, BATTLER_COORD_X_2),
+                                   GetBattlerSpriteCoord(gBattleAnimTarget, BATTLER_COORD_Y_PIC_OFFSET),
+                                   subpriority) != MAX_SPRITES)
+            gAnimVisualTaskCount++;
+    }
+    gBattleAnimTarget = savedTarget;
+}
+
+static void Cmd_createspriteontargets(void)
+{
+    CreateSpriteOnAnimTargets(TRUE);
+}
+
+static void Cmd_createspriteontargets_onpos(void)
+{
+    CreateSpriteOnAnimTargets(FALSE);
 }

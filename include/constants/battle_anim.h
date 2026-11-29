@@ -296,6 +296,51 @@
 #define ANIM_TAG_SLASH_2                    (ANIM_SPRITES_START + 286)
 #define ANIM_TAG_WHIP_HIT                   (ANIM_SPRITES_START + 287)
 #define ANIM_TAG_BLUE_RING_2                (ANIM_SPRITES_START + 288)
+#define ANIM_TAG_ACUPRESSURE                (ANIM_SPRITES_START + 289) // pokeemerald-expansion
+#define ANIM_TAG_ATTACK_ORDER               (ANIM_SPRITES_START + 290) // pokeemerald-expansion
+#define ANIM_TAG_CRAFTY_SHIELD              (ANIM_SPRITES_START + 291) // pokeemerald-expansion
+#define ANIM_TAG_DRAGON_PULSE               (ANIM_SPRITES_START + 292) // pokeemerald-expansion
+#define ANIM_TAG_ENERGY_BALL                (ANIM_SPRITES_START + 293) // pokeemerald-expansion
+#define ANIM_TAG_GEAR                       (ANIM_SPRITES_START + 294) // pokeemerald-expansion
+#define ANIM_TAG_HEART_STAMP                (ANIM_SPRITES_START + 295) // pokeemerald-expansion
+#define ANIM_TAG_HORN_LEECH                 (ANIM_SPRITES_START + 296) // pokeemerald-expansion
+#define ANIM_TAG_HYDRO_PUMP                 (ANIM_SPRITES_START + 297) // pokeemerald-expansion
+#define ANIM_TAG_IONS                       (ANIM_SPRITES_START + 298) // pokeemerald-expansion
+#define ANIM_TAG_METAL_BITS                 (ANIM_SPRITES_START + 299) // pokeemerald-expansion
+#define ANIM_TAG_POISON_JAB                 (ANIM_SPRITES_START + 300) // pokeemerald-expansion
+#define ANIM_TAG_POWER_TRICK                (ANIM_SPRITES_START + 301) // pokeemerald-expansion
+#define ANIM_TAG_PUNISHMENT_BLADES          (ANIM_SPRITES_START + 302) // pokeemerald-expansion
+#define ANIM_TAG_PURPLE_JAB                 (ANIM_SPRITES_START + 303) // pokeemerald-expansion
+#define ANIM_TAG_QUICK_GUARD_HAND           (ANIM_SPRITES_START + 304) // pokeemerald-expansion
+#define ANIM_TAG_RAZOR_SHELL                (ANIM_SPRITES_START + 305) // pokeemerald-expansion
+#define ANIM_TAG_SEED_BROWN                 (ANIM_SPRITES_START + 306) // pokeemerald-expansion
+#define ANIM_TAG_STEALTH_ROCK               (ANIM_SPRITES_START + 307) // pokeemerald-expansion
+#define ANIM_TAG_STONE_EDGE                 (ANIM_SPRITES_START + 308) // pokeemerald-expansion
+#define ANIM_TAG_TOXIC_SPIKES               (ANIM_SPRITES_START + 309) // pokeemerald-expansion
+#define ANIM_TAG_WATER_GUN                  (ANIM_SPRITES_START + 310) // pokeemerald-expansion
+#define ANIM_TAG_WHITE_STREAK               (ANIM_SPRITES_START + 311) // pokeemerald-expansion
+#define ANIM_TAG_WRING_OUT                  (ANIM_SPRITES_START + 312) // pokeemerald-expansion
+#define ANIM_TAG_ASSURANCE_HAND             (ANIM_SPRITES_START + 313) // pokeemerald-expansion
+#define ANIM_TAG_COLORED_ORBS               (ANIM_SPRITES_START + 314) // pokeemerald-expansion
+#define ANIM_TAG_FAIRY_LOCK_CHAINS          (ANIM_SPRITES_START + 315) // pokeemerald-expansion
+#define ANIM_TAG_FEINT                      (ANIM_SPRITES_START + 316) // pokeemerald-expansion
+#define ANIM_TAG_FLASH_CANNON_BALL          (ANIM_SPRITES_START + 317) // pokeemerald-expansion
+#define ANIM_TAG_GREEN_POISON_BUBBLE        (ANIM_SPRITES_START + 318) // pokeemerald-expansion
+#define ANIM_TAG_HORSESHOE_SIDE_FIST        (ANIM_SPRITES_START + 319) // pokeemerald-expansion
+#define ANIM_TAG_PINKVIO_ORB                (ANIM_SPRITES_START + 320) // pokeemerald-expansion
+#define ANIM_TAG_POWER_GEM                  (ANIM_SPRITES_START + 321) // pokeemerald-expansion
+#define ANIM_TAG_PSYCHO_CUT                 (ANIM_SPRITES_START + 322) // pokeemerald-expansion
+#define ANIM_TAG_REALLY_BIG_ROCK            (ANIM_SPRITES_START + 323) // pokeemerald-expansion
+#define ANIM_TAG_SHELL_LEFT                 (ANIM_SPRITES_START + 324) // pokeemerald-expansion
+#define ANIM_TAG_SHELL_RIGHT                (ANIM_SPRITES_START + 325) // pokeemerald-expansion
+#define ANIM_TAG_SMALL_CLOUD                (ANIM_SPRITES_START + 326) // pokeemerald-expansion
+#define ANIM_TAG_TRUMP_CARD                 (ANIM_SPRITES_START + 327) // pokeemerald-expansion
+#define ANIM_TAG_TRUMP_CARD_PARTICLES       (ANIM_SPRITES_START + 328) // pokeemerald-expansion
+#define ANIM_TAG_VERTICAL_HEX               (ANIM_SPRITES_START + 329) // pokeemerald-expansion
+#define ANIM_TAG_WOOD_HAMMER                (ANIM_SPRITES_START + 330) // pokeemerald-expansion
+#define ANIM_TAG_WOOD_HAMMER_HAMMER         (ANIM_SPRITES_START + 331) // pokeemerald-expansion
+#define ANIM_TAG_WORRY_SEED                 (ANIM_SPRITES_START + 332) // pokeemerald-expansion
+#define ANIM_TAG_ZYGARDE_HEXES              (ANIM_SPRITES_START + 333) // pokeemerald-expansion
 
 // battlers
 #define ANIM_ATTACKER    0
@@ -315,6 +360,7 @@
 //          127
 //
 #define SOUND_PAN_ATTACKER -64
+#define SOUND_PAN_MIDDLE 0 // pokeemerald-expansion
 #define SOUND_PAN_TARGET    63
 
 // move background ids
@@ -345,6 +391,24 @@
 #define BG_SOLAR_BEAM_OPPONENT 24
 #define BG_SOLAR_BEAM_PLAYER 25
 #define BG_SOLAR_BEAM_CONTESTS 26
+#define BG_TRICK_ROOM 27 // pokeemerald-expansion
+#define BG_WONDER_ROOM 28 // pokeemerald-expansion
+#define BG_MAGIC_ROOM 29 // pokeemerald-expansion
+#define BG_FOCUS_BLAST 30 // pokeemerald-expansion
+#define BG_MAGMA_STORM 31 // pokeemerald-expansion
+#define BG_HURRICANE 32 // pokeemerald-expansion
+#define BG_BOLT_STRIKE 33 // pokeemerald-expansion
+#define BG_AURA_SPHERE 34 // pokeemerald-expansion
+#define BG_DARK_VOID 35 // pokeemerald-expansion
+#define BG_FIRE 36 // pokeemerald-expansion
+#define BG_FIRE_2 37 // pokeemerald-expansion
+#define BG_GIGA_IMPACT_CONTESTS 38 // pokeemerald-expansion
+#define BG_GIGA_IMPACT_OPPONENT 39 // pokeemerald-expansion
+#define BG_GIGA_IMPACT_PLAYER 40 // pokeemerald-expansion
+#define BG_GUNK_SHOT 41 // pokeemerald-expansion
+#define BG_ROCK_WRECKER 42 // pokeemerald-expansion
+#define BG_SPACIAL_REND_OPPONENT 43 // pokeemerald-expansion
+#define BG_SPACIAL_REND_PLAYER 44 // pokeemerald-expansion
 
 // table ids for general animations (gBattleAnims_General)
 #define B_ANIM_CASTFORM_CHANGE          0
@@ -429,6 +493,7 @@
 #define F_PAL_ANIM_2      (1 << 6) // Palette set for GetBattleAnimBgData/GetBattleAnimBgDataByPriorityRank. Unused.
 #define F_PAL_ATK_SIDE    (F_PAL_ATTACKER | F_PAL_ATK_PARTNER)
 #define F_PAL_DEF_SIDE    (F_PAL_TARGET | F_PAL_DEF_PARTNER)
+#define F_PAL_ADJACENT    (F_PAL_DEF_SIDE | F_PAL_ATK_PARTNER) // pokeemerald-expansion
 #define F_PAL_BATTLERS    (F_PAL_ATK_SIDE | F_PAL_DEF_SIDE)
 // The below are only used by AnimTask_BlendBattleAnimPal to get battler sprite palettes by position rather than by role.
 // It's redundant with F_PAL_BATTLERS, because they're only ever used together to refer to all the battlers at once.
@@ -462,5 +527,16 @@
 #define BACK_ANIM_FADE_GREEN_WITH_SHAKE        0x18
 #define BACK_ANIM_FADE_BLUE_WITH_SHAKE         0x19
 
+
+// AnimTask_CreateSurfWave palettes (pokeemerald-expansion)
+#define ANIM_SURF_PAL_SURF           0
+#define ANIM_SURF_PAL_MUDDY_WATER    1
+#define ANIM_SURF_PAL_SLUDGE_WAVE    2
+
+// shake_mon_or_platform types (pokeemerald-expansion)
+#define SHAKE_BG_X  0
+#define SHAKE_BG_Y  1
+#define SHAKE_MON_X 2
+#define SHAKE_MON_Y 3
 
 #endif // GUARD_CONSTANTS_BATTLE_ANIM_H

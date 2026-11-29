@@ -45,5 +45,5 @@ EventScript_MushroomPatch_BagFull::
 MushroomPatch_OnResume::
 # 38 "data/scripts/mushroom_patch.pory"
 	special RefreshMushroomPatchesOnMap
-	return
+	end
 

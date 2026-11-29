@@ -3,6 +3,7 @@ mapscripts Route18_MapScripts {
     MAP_SCRIPT_ON_WARP_INTO_MAP_TABLE [
         VAR_MAP_SCENE_ROUTE16, 1: Route18_OnWarpCyclingRoad
     ]
+    MAP_SCRIPT_ON_RESUME: MushroomPatch_OnResume
 }
 
 script Route18_OnTransition {
