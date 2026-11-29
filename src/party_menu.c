@@ -417,10 +417,12 @@ static EWRAM_DATA u16 *sSlot2TilemapBuffer = NULL;
 static EWRAM_DATA struct Pokemon *sSacredAshQuestLogMonBackup = NULL;
 EWRAM_DATA u8 gSelectedOrderFromParty[3] = {0};
 static EWRAM_DATA u16 sPartyMenuItemId = ITEM_NONE;
-static EWRAM_DATA u8 sHeldItemIconSpriteId = 0;
-static EWRAM_DATA s8 sHeldItemIconSlot = 0;
+// Two icons so one can shrink away while the next one grows in
+#define NUM_HELD_ITEM_ICONS 2
+static EWRAM_DATA u8 sHeldItemIconSpriteIds[NUM_HELD_ITEM_ICONS] = {0};
+static EWRAM_DATA s8 sHeldItemIconSlots[NUM_HELD_ITEM_ICONS] = {0}; // -1 = free or disappearing
 
-#define TAG_PARTY_HELD_ITEM_ICON 1210
+#define TAG_PARTY_HELD_ITEM_ICON 1210 // + icon index
 ALIGNED(4) EWRAM_DATA u8 gBattlePartyCurrentOrder[PARTY_SIZE / 2] = {0}; // bits 0-3 are the current pos of Slot 1, 4-7 are Slot 2, and so on
 
 COMMON_DATA void (*gItemUseCB)(u8, TaskFunc) = NULL;
@@ -492,6 +494,8 @@ static void CB2_InitPartyMenu(void)
 
 static bool8 ShowPartyMenu(void)
 {
+    u8 i;
+
     switch (gMain.state)
     {
     case 0:
@@ -511,8 +515,11 @@ static bool8 ShowPartyMenu(void)
         break;
     case 3:
         ResetSpriteData();
-        sHeldItemIconSpriteId = MAX_SPRITES;
-        sHeldItemIconSlot = -1;
+        for (i = 0; i < NUM_HELD_ITEM_ICONS; i++)
+        {
+            sHeldItemIconSpriteIds[i] = MAX_SPRITES;
+            sHeldItemIconSlots[i] = -1;
+        }
         ++gMain.state;
         break;
     case 4:
@@ -1004,38 +1011,81 @@ static void CreateCancelConfirmPokeballSprites(void)
     }
 }
 
-// Shrinks the item icon to half size (like the held item icon in Emerald's PC)
-static const union AffineAnimCmd sAffineAnim_HeldItemIconSmall[] = {
+// Held item icon shown over the Pokemon under the cursor, at half size and with the
+// same grow/shrink animations as the held item icons in the PC (Move Items mode)
+enum {
+    HELD_ITEM_ICON_ANIM_APPEAR,
+    HELD_ITEM_ICON_ANIM_DISAPPEAR,
+};
+
+static const union AffineAnimCmd sAffineAnim_HeldItemIcon_Appear[] = {
+    AFFINEANIMCMD_FRAME(88, 88, 0, 0),
+    AFFINEANIMCMD_FRAME(5, 5, 0, 8),
+    AFFINEANIMCMD_END
+};
+
+static const union AffineAnimCmd sAffineAnim_HeldItemIcon_Disappear[] = {
     AFFINEANIMCMD_FRAME(128, 128, 0, 0),
+    AFFINEANIMCMD_FRAME(-5, -5, 0, 8),
     AFFINEANIMCMD_END
 };
 
 static const union AffineAnimCmd *const sAffineAnims_HeldItemIcon[] = {
-    sAffineAnim_HeldItemIconSmall
+    [HELD_ITEM_ICON_ANIM_APPEAR]    = sAffineAnim_HeldItemIcon_Appear,
+    [HELD_ITEM_ICON_ANIM_DISAPPEAR] = sAffineAnim_HeldItemIcon_Disappear,
 };
 
-static void DestroyHeldItemIcon(void)
+#define sIconId data[0]
+
+static void DestroyHeldItemIconNow(u8 i)
 {
-    if (sHeldItemIconSpriteId != MAX_SPRITES)
+    if (sHeldItemIconSpriteIds[i] != MAX_SPRITES)
     {
-        FreeSpriteOamMatrix(&gSprites[sHeldItemIconSpriteId]);
-        DestroySprite(&gSprites[sHeldItemIconSpriteId]);
-        FreeSpriteTilesByTag(TAG_PARTY_HELD_ITEM_ICON);
-        FreeSpritePaletteByTag(TAG_PARTY_HELD_ITEM_ICON);
-        sHeldItemIconSpriteId = MAX_SPRITES;
+        FreeSpriteOamMatrix(&gSprites[sHeldItemIconSpriteIds[i]]);
+        DestroySprite(&gSprites[sHeldItemIconSpriteIds[i]]);
+        FreeSpriteTilesByTag(TAG_PARTY_HELD_ITEM_ICON + i);
+        FreeSpritePaletteByTag(TAG_PARTY_HELD_ITEM_ICON + i);
+        sHeldItemIconSpriteIds[i] = MAX_SPRITES;
     }
-    sHeldItemIconSlot = -1;
+    sHeldItemIconSlots[i] = -1;
 }
 
-// Shows the icon of the item held by the Pokemon under the cursor
+static void SpriteCB_HeldItemIcon_Disappear(struct Sprite *sprite)
+{
+    if (sprite->affineAnimEnded)
+        DestroyHeldItemIconNow(sprite->sIconId);
+}
+
+static void HideHeldItemIcon(u8 slot)
+{
+    u8 i;
+
+    for (i = 0; i < NUM_HELD_ITEM_ICONS; i++)
+    {
+        if (sHeldItemIconSlots[i] == slot && sHeldItemIconSpriteIds[i] != MAX_SPRITES)
+        {
+            sHeldItemIconSlots[i] = -1;
+            StartSpriteAffineAnim(&gSprites[sHeldItemIconSpriteIds[i]], HELD_ITEM_ICON_ANIM_DISAPPEAR);
+            gSprites[sHeldItemIconSpriteIds[i]].callback = SpriteCB_HeldItemIcon_Disappear;
+        }
+    }
+}
+
 static void ShowHeldItemIcon(u8 slot)
 {
     u16 item;
-    u8 spriteId;
+    u8 i, spriteId;
 
-    DestroyHeldItemIcon();
     if (slot >= PARTY_SIZE || sPartyMenuBoxes == NULL)
         return;
+
+    // Remove any icon already shown for this slot
+    for (i = 0; i < NUM_HELD_ITEM_ICONS; i++)
+    {
+        if (sHeldItemIconSlots[i] == slot)
+            DestroyHeldItemIconNow(i);
+    }
+
     if (GetMonData(&gPlayerParty[slot], MON_DATA_SPECIES) == SPECIES_NONE
      || GetMonData(&gPlayerParty[slot], MON_DATA_IS_EGG))
         return;
@@ -1043,27 +1093,55 @@ static void ShowHeldItemIcon(u8 slot)
     if (item == ITEM_NONE)
         return;
 
-    spriteId = AddItemIconObject(TAG_PARTY_HELD_ITEM_ICON, TAG_PARTY_HELD_ITEM_ICON, item);
+    // Use a free icon; if both are busy, cut short the one that is disappearing
+    for (i = 0; i < NUM_HELD_ITEM_ICONS; i++)
+    {
+        if (sHeldItemIconSpriteIds[i] == MAX_SPRITES)
+            break;
+    }
+    if (i == NUM_HELD_ITEM_ICONS)
+    {
+        for (i = 0; i < NUM_HELD_ITEM_ICONS; i++)
+        {
+            if (sHeldItemIconSlots[i] == -1)
+                break;
+        }
+        if (i == NUM_HELD_ITEM_ICONS)
+            i = 0;
+        DestroyHeldItemIconNow(i);
+    }
+
+    spriteId = AddItemIconObject(TAG_PARTY_HELD_ITEM_ICON + i, TAG_PARTY_HELD_ITEM_ICON + i, item);
     if (spriteId == MAX_SPRITES)
         return;
     // The 24x24 icon sits in the top-left of a 32x32 sprite, so at half size its
-    // visible center is 2px up-left of the sprite center. Cover the small hold-item indicator.
+    // visible center is 2px up-left of the sprite center.
     gSprites[spriteId].x = sPartyMenuBoxes[slot].spriteCoords[2] + 2;
     gSprites[spriteId].y = sPartyMenuBoxes[slot].spriteCoords[3] + 2;
     gSprites[spriteId].oam.affineMode = ST_OAM_AFFINE_NORMAL;
     gSprites[spriteId].affineAnims = sAffineAnims_HeldItemIcon;
     CalcCenterToCornerVec(&gSprites[spriteId], SPRITE_SHAPE(32x32), SPRITE_SIZE(32x32), ST_OAM_AFFINE_NORMAL);
     InitSpriteAffineAnim(&gSprites[spriteId]);
-    StartSpriteAffineAnim(&gSprites[spriteId], 0);
+    StartSpriteAffineAnim(&gSprites[spriteId], HELD_ITEM_ICON_ANIM_APPEAR);
     gSprites[spriteId].oam.priority = 0;
     gSprites[spriteId].subpriority = 0;
-    sHeldItemIconSpriteId = spriteId;
-    sHeldItemIconSlot = slot;
+    gSprites[spriteId].sIconId = i;
+    sHeldItemIconSpriteIds[i] = spriteId;
+    sHeldItemIconSlots[i] = slot;
 }
+
+#undef sIconId
 
 static void RefreshHeldItemIcon(u8 slot)
 {
-    if (sHeldItemIconSlot == slot || gPartyMenu.slotId == slot)
+    u8 i;
+
+    for (i = 0; i < NUM_HELD_ITEM_ICONS; i++)
+    {
+        if (sHeldItemIconSlots[i] == slot)
+            break;
+    }
+    if (i != NUM_HELD_ITEM_ICONS || gPartyMenu.slotId == slot)
         ShowHeldItemIcon(slot);
 }
 
@@ -1075,8 +1153,8 @@ void AnimatePartySlot(u8 slot, u8 animNum)
     {
         if (animNum == 1)
             ShowHeldItemIcon(slot);
-        else if (sHeldItemIconSlot == slot)
-            DestroyHeldItemIcon();
+        else
+            HideHeldItemIcon(slot);
     }
 
     switch (slot)
@@ -2833,7 +2911,9 @@ static void UpdatePartyMonHeldItemSprite(struct Pokemon *mon, struct PartyMenuBo
 
 static void ShowOrHideHeldItemSprite(u16 item, struct PartyMenuBox *menuBox)
 {
-    if (item == ITEM_NONE)
+    // The small indicator is replaced by the item icon shown under the cursor
+    // (except in the multi battle showcase, where no cursor icon is shown)
+    if (item == ITEM_NONE || gPartyMenu.menuType != PARTY_MENU_TYPE_MULTI_SHOWCASE)
     {
         gSprites[menuBox->itemSpriteId].invisible = TRUE;
     }
