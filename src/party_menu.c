@@ -1004,10 +1004,21 @@ static void CreateCancelConfirmPokeballSprites(void)
     }
 }
 
+// Shrinks the item icon to half size (like the held item icon in Emerald's PC)
+static const union AffineAnimCmd sAffineAnim_HeldItemIconSmall[] = {
+    AFFINEANIMCMD_FRAME(128, 128, 0, 0),
+    AFFINEANIMCMD_END
+};
+
+static const union AffineAnimCmd *const sAffineAnims_HeldItemIcon[] = {
+    sAffineAnim_HeldItemIconSmall
+};
+
 static void DestroyHeldItemIcon(void)
 {
     if (sHeldItemIconSpriteId != MAX_SPRITES)
     {
+        FreeSpriteOamMatrix(&gSprites[sHeldItemIconSpriteId]);
         DestroySprite(&gSprites[sHeldItemIconSpriteId]);
         FreeSpriteTilesByTag(TAG_PARTY_HELD_ITEM_ICON);
         FreeSpritePaletteByTag(TAG_PARTY_HELD_ITEM_ICON);
@@ -1035,8 +1046,15 @@ static void ShowHeldItemIcon(u8 slot)
     spriteId = AddItemIconObject(TAG_PARTY_HELD_ITEM_ICON, TAG_PARTY_HELD_ITEM_ICON, item);
     if (spriteId == MAX_SPRITES)
         return;
-    gSprites[spriteId].x = sPartyMenuBoxes[slot].spriteCoords[0] + 8;
-    gSprites[spriteId].y = sPartyMenuBoxes[slot].spriteCoords[1] + 8;
+    // The 24x24 icon sits in the top-left of a 32x32 sprite, so at half size its
+    // visible center is 2px up-left of the sprite center. Cover the small hold-item indicator.
+    gSprites[spriteId].x = sPartyMenuBoxes[slot].spriteCoords[2] + 2;
+    gSprites[spriteId].y = sPartyMenuBoxes[slot].spriteCoords[3] + 2;
+    gSprites[spriteId].oam.affineMode = ST_OAM_AFFINE_NORMAL;
+    gSprites[spriteId].affineAnims = sAffineAnims_HeldItemIcon;
+    CalcCenterToCornerVec(&gSprites[spriteId], SPRITE_SHAPE(32x32), SPRITE_SIZE(32x32), ST_OAM_AFFINE_NORMAL);
+    InitSpriteAffineAnim(&gSprites[spriteId]);
+    StartSpriteAffineAnim(&gSprites[spriteId], 0);
     gSprites[spriteId].oam.priority = 0;
     gSprites[spriteId].subpriority = 0;
     sHeldItemIconSpriteId = spriteId;
