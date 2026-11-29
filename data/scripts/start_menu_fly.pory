@@ -1,0 +1,23 @@
+// Messages for the "R: Fly" shortcut in the start menu
+script EventScript_StartMenuFly_NoFlyingMon {
+    lockall
+    msgbox(Text_StartMenuFly_NoFlyingMon)
+    releaseall
+    end
+}
+
+script EventScript_StartMenuFly_CantFlyHere {
+    lockall
+    msgbox(Text_StartMenuFly_CantFlyHere)
+    releaseall
+    end
+}
+
+text Text_StartMenuFly_NoFlyingMon {
+    "You don't have any Pokémon\n"
+    "capable of flying right now!"
+}
+
+text Text_StartMenuFly_CantFlyHere {
+    "You can't fly here."
+}

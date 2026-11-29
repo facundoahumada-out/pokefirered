@@ -286,6 +286,7 @@ static EWRAM_DATA struct PlayerIcon * sPlayerIcon = NULL;
 static EWRAM_DATA struct MapIcons * sMapIcons = NULL;
 static EWRAM_DATA struct RegionMapGpuRegs * sRegionMapGpuRegs[3] = {};
 static EWRAM_DATA struct FlyMap * sFlyMap = NULL;
+static EWRAM_DATA bool8 sFlyMapOpenedFromStartMenu = FALSE;
 
 static void InitRegionMapType(void);
 static void CB2_OpenRegionMap(void);
@@ -3880,6 +3881,13 @@ static void ClearOrDrawTopBar(bool8 clear)
     }
 }
 
+// Fly map opened with the "R: Fly" shortcut of the start menu: cancelling it
+// goes back to the start menu instead of the party menu
+void SetFlyMapOpenedFromStartMenu(void)
+{
+    sFlyMapOpenedFromStartMenu = TRUE;
+}
+
 void CB2_OpenFlyMap(void)
 {
     InitFlyMap();
@@ -4025,8 +4033,11 @@ static void FreeFlyMap(u8 taskId)
     FreeAllWindowBuffers();
     if (sFlyMap->selectedDestination == TRUE)
         SetMainCallback2(CB2_ReturnToField);
+    else if (sFlyMapOpenedFromStartMenu)
+        SetMainCallback2(CB2_ReturnToFieldWithOpenMenu);
     else
         SetMainCallback2(CB2_ReturnToPartyMenuFromFlyMap);
+    sFlyMapOpenedFromStartMenu = FALSE;
     FREE_IF_NOT_NULL(sFlyMap);
 }
 

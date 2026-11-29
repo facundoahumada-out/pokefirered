@@ -303,7 +303,8 @@ static void HandleInputChooseAction(void)
             BtlController_EmitTwoReturnValues(1, B_ACTION_CANCEL_PARTNER, 0);
             PlayerBufferExecCompleted();
         }
-        else if (gActionSelectionCursor[gActiveBattler] != 3) // move cursor to B_ACTION_RUN
+        else if (!(gBattleTypeFlags & (BATTLE_TYPE_TRAINER | BATTLE_TYPE_LINK))
+              && gActionSelectionCursor[gActiveBattler] != 3) // move cursor to B_ACTION_RUN, only if fleeing is allowed
         {
             PlaySE(SE_SELECT);
             ActionSelectionDestroyCursorAt(gActionSelectionCursor[gActiveBattler]);

@@ -37,6 +37,11 @@
 #include "constants/songs.h"
 #include "constants/field_weather.h"
 #include "sloopsvc.h"
+#include "region_map.h"
+#include "item.h"
+#include "constants/items.h"
+#include "constants/moves.h"
+#include "constants/party_menu.h"
 
 enum StartMenuOption
 {
@@ -66,6 +71,8 @@ static EWRAM_DATA u8 sNumStartMenuItems = 0;
 static EWRAM_DATA u8 sStartMenuOrder[MAX_STARTMENU_ITEMS] = {};
 static EWRAM_DATA s8 sDrawStartMenuState[2] = {};
 static EWRAM_DATA u8 sSafariZoneStatsWindowId = 0;
+static EWRAM_DATA u8 sFlyTabWindowId = 0;
+static EWRAM_DATA bool8 sFlyTabShown = FALSE;
 static ALIGNED(4) EWRAM_DATA u8 sSaveStatsWindowId = 0;
 
 static u8 (*sSaveDialogCB)(void);
@@ -77,6 +84,8 @@ static void SetUpStartMenu_UnionRoom(void);
 static void SetUpStartMenu_SafariZone(void);
 static void SetUpStartMenu_NormalField(void);
 static bool8 StartCB_HandleInput(void);
+static bool8 StartMenu_TryFly(void);
+static bool8 StartMenuFlyCallback(void);
 static void StartMenu_FadeScreenIfLeavingOverworld(void);
 static bool8 StartMenuPokedexSanityCheck(void);
 static bool8 StartMenuPokedexCallback(void);
@@ -124,6 +133,20 @@ static const struct MenuAction sStartMenuActionTable[] = {
     [STARTMENU_RETIRE]  = { gText_MenuRetire,  {.u8_void = StartMenuSafariZoneRetireCallback} },
     [STARTMENU_PLAYER2] = { gText_MenuPlayer,  {.u8_void = StartMenuLinkPlayerCallback} }
 };
+
+// "R: Fly" tab in the top-left corner. Shares its tiles with the Safari Zone and
+// save stats windows, which are never shown at the same time.
+static const struct WindowTemplate sFlyTabWindowTemplate = {
+    .bg = 0,
+    .tilemapLeft = 1,
+    .tilemapTop = 1,
+    .width = 6,
+    .height = 2,
+    .paletteNum = 15,
+    .baseBlock = 0x008
+};
+
+static const u8 sText_FlyTab[] = _("R: Fly");
 
 static const struct WindowTemplate sSafariZoneStatsWindowTemplate = {
     .bg = 0,
@@ -265,8 +288,41 @@ static void DrawSafariZoneStatsWindow(void)
     CopyWindowToVram(sSafariZoneStatsWindowId, COPYWIN_GFX);
 }
 
+static void DrawFlyTabWindow(void)
+{
+    // Only in the normal start menu (not in link, Union Room or Safari Zone)
+    if (IsUpdateLinkStateCBActive() == TRUE || InUnionRoom() == TRUE || GetSafariZoneFlag() == TRUE)
+        return;
+    // Only once the player has the Fly HM or the badge that allows using it
+    if (!FlagGet(FLAG_GOT_HM02)
+     && !CheckBagHasItem(ITEM_HM02_FLY, 1)
+     && !FlagGet(FLAG_BADGE01_GET + FIELD_MOVE_FLY))
+        return;
+    sFlyTabWindowId = AddWindow(&sFlyTabWindowTemplate);
+    PutWindowTilemap(sFlyTabWindowId);
+    DrawStdWindowFrame(sFlyTabWindowId, FALSE);
+    AddTextPrinterParameterized(sFlyTabWindowId, FONT_NORMAL, sText_FlyTab, 4, 1, 0xFF, NULL);
+    CopyWindowToVram(sFlyTabWindowId, COPYWIN_GFX);
+    sFlyTabShown = TRUE;
+    // R would otherwise open the help system
+    HelpSystem_DisableToggleWithRButton();
+}
+
+static void DestroyFlyTabWindow(void)
+{
+    if (sFlyTabShown)
+    {
+        ClearStdWindowAndFrameToTransparent(sFlyTabWindowId, FALSE);
+        CopyWindowToVram(sFlyTabWindowId, COPYWIN_GFX);
+        RemoveWindow(sFlyTabWindowId);
+        sFlyTabShown = FALSE;
+        HelpSystem_EnableToggleWithRButton();
+    }
+}
+
 static void DestroySafariZoneStatsWindow(void)
 {
+    DestroyFlyTabWindow();
     if (GetSafariZoneFlag())
     {
         ClearStdWindowAndFrameToTransparent(sSafariZoneStatsWindowId, FALSE);
@@ -319,6 +375,8 @@ static s8 DoDrawStartMenu(void)
     case 3:
         if (GetSafariZoneFlag())
             DrawSafariZoneStatsWindow();
+        else
+            DrawFlyTabWindow();
         sDrawStartMenuState[0]++;
         break;
     case 4:
@@ -434,11 +492,76 @@ static bool8 StartCB_HandleInput(void)
         StartMenu_FadeScreenIfLeavingOverworld();
         return FALSE;
     }
+    if (JOY_NEW(R_BUTTON) && sFlyTabShown)
+        return StartMenu_TryFly();
     if (JOY_NEW(B_BUTTON | START_BUTTON))
     {
         DestroySafariZoneStatsWindow();
         DestroyHelpMessageWindow_();
         CloseStartMenu();
+        return TRUE;
+    }
+    return FALSE;
+}
+
+// Returns the party slot of the first Pokemon that can use Fly right now, or PARTY_SIZE
+static u8 GetFlyCapableMonSlot(void)
+{
+    u8 i;
+
+    // Same badge check as the party menu (all field moves before WATERFALL are HMs)
+    if (FlagGet(FLAG_BADGE01_GET + FIELD_MOVE_FLY) != TRUE)
+        return PARTY_SIZE;
+    for (i = 0; i < PARTY_SIZE; i++)
+    {
+        if (GetMonData(&gPlayerParty[i], MON_DATA_SPECIES) != SPECIES_NONE
+         && !GetMonData(&gPlayerParty[i], MON_DATA_IS_EGG)
+         && MonKnowsMove(&gPlayerParty[i], MOVE_FLY))
+            return i;
+    }
+    return PARTY_SIZE;
+}
+
+static void StartMenu_CloseAndRunScript(const u8 *script)
+{
+    DestroySafariZoneStatsWindow();
+    DestroyHelpMessageWindow_();
+    CloseStartMenu();
+    ScriptContext_SetupScript(script);
+}
+
+static bool8 StartMenu_TryFly(void)
+{
+    u8 slot = GetFlyCapableMonSlot();
+
+    if (slot == PARTY_SIZE)
+    {
+        StartMenu_CloseAndRunScript(EventScript_StartMenuFly_NoFlyingMon);
+        return TRUE;
+    }
+    if (Overworld_MapTypeAllowsTeleportAndFly(gMapHeader.mapType) != TRUE)
+    {
+        StartMenu_CloseAndRunScript(EventScript_StartMenuFly_CantFlyHere);
+        return TRUE;
+    }
+    PlaySE(SE_SELECT);
+    gPartyMenu.slotId = slot; // Pokemon shown flying away
+    sStartMenuCallback = StartMenuFlyCallback;
+    StopPokemonLeagueLightingEffectTask();
+    FadeScreen(FADE_TO_BLACK, 0);
+    return FALSE;
+}
+
+static bool8 StartMenuFlyCallback(void)
+{
+    if (!gPaletteFade.active)
+    {
+        PlayRainStoppingSoundEffect();
+        DestroySafariZoneStatsWindow();
+        DestroyHelpMessageWindow_();
+        CleanupOverworldWindowsAndTilemaps();
+        SetFlyMapOpenedFromStartMenu();
+        SetMainCallback2(CB2_OpenFlyMap);
         return TRUE;
     }
     return FALSE;
@@ -517,6 +640,7 @@ static bool8 StartMenuPlayerCallback(void)
 
 static bool8 StartMenuSaveCallback(void)
 {
+    DestroyFlyTabWindow(); // the save stats window goes in the same corner
     sStartMenuCallback = StartCB_Save1;
     return FALSE;
 }
