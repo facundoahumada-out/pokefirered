@@ -542,8 +542,9 @@ u8 CreateSpriteAt(u8 index, const struct SpriteTemplate *template, s16 x, s16 y,
 
     sprite->subpriority = subpriority;
     sprite->oam = *template->oam;
-    sprite->anims = template->anims;
-    sprite->affineAnims = template->affineAnims;
+    // Templates ported from pokeemerald-expansion leave unused tables NULL
+    sprite->anims = template->anims != NULL ? template->anims : gDummySpriteAnimTable;
+    sprite->affineAnims = template->affineAnims != NULL ? template->affineAnims : gDummySpriteAffineAnimTable;
     sprite->template = template;
     sprite->callback = template->callback;
     sprite->x = x;

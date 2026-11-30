@@ -295,7 +295,12 @@ $(C_BUILDDIR)/librfu_intr.o: CFLAGS := -O2 -mthumb-interwork -quiet
 # Battle animations ported from pokeemerald-expansion use C99/C11, which agbcc can't
 # compile. This one file is built with the modern arm-none-eabi-gcc, using the APCS ABI
 # so it links with the agbcc-built code.
-$(C_BUILDDIR)/battle_anim_expansion.o: CC1 := $(shell $(PREFIX)gcc --print-prog-name=cc1) -quiet
+MODERN_CC1 := $(shell $(PREFIX)gcc --print-prog-name=cc1 2>/dev/null)
+ifeq ($(MODERN_CC1),)
+$(C_BUILDDIR)/battle_anim_expansion.o: CC1 = $(error $(PREFIX)gcc not found: it is needed to build src/battle_anim_expansion.c. Install it (e.g. "sudo apt install gcc-arm-none-eabi") and run make again)
+else
+$(C_BUILDDIR)/battle_anim_expansion.o: CC1 := $(MODERN_CC1) -quiet
+endif
 $(C_BUILDDIR)/battle_anim_expansion.o: override CFLAGS := -mthumb -mthumb-interwork -O2 -mabi=apcs-gnu -mtune=arm7tdmi -march=armv4t -fno-toplevel-reorder -fno-short-enums -std=gnu17 -Wno-pointer-to-int-cast -Wno-builtin-declaration-mismatch
 else
 $(C_BUILDDIR)/berry_crush_2.o: CFLAGS += -Wno-address-of-packed-member

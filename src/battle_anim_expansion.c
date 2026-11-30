@@ -701,16 +701,27 @@ void AnimWaterPulseBubble(struct Sprite *sprite);
 void AnimWaterPulseBubble_Step(struct Sprite *sprite);
 
 // ---- from battle_anim.c ----
+#undef tBattlerId
 #define tBattlerId  data[0]
+#undef tInBg2
 #define tInBg2      data[1]
+#undef tActive
 #define tActive     data[2]
+#undef tIsPartner
 #define tIsPartner  data[3]
+#undef t2_SpriteId
 #define t2_SpriteId  data[0]
+#undef t2_SpriteX
 #define t2_SpriteX   data[1]
+#undef t2_SpriteY
 #define t2_SpriteY   data[2]
+#undef t2_BgX
 #define t2_BgX       data[3]
+#undef t2_BgY
 #define t2_BgY       data[4]
+#undef t2_InBg2
 #define t2_InBg2     data[5]
+#undef t2_BattlerId
 #define t2_BattlerId data[6]
 enum BattlerId GetAnimBattlerId(enum AnimBattler wantedBattler)
 {
@@ -741,15 +752,23 @@ enum BattlerId GetAnimBattlerId(enum AnimBattler wantedBattler)
 #undef t2_BgY
 #undef t2_InBg2
 #undef t2_BattlerId
+#undef tBackgroundId
 #define tBackgroundId   data[0]
+#undef tState
 #define tState          data[10]
 #undef tBackgroundId
 #undef tState
+#undef tInitialPan
 #define tInitialPan     data[0]
+#undef tTargetPan
 #define tTargetPan      data[1]
+#undef tIncrementPan
 #define tIncrementPan   data[2]
+#undef tFramesToWait
 #define tFramesToWait   data[3]
+#undef tCurrentPan
 #define tCurrentPan     data[4]
+#undef tFrameCounter
 #define tFrameCounter   data[8]
 #undef tInitialPan
 #undef tTargetPan
@@ -757,18 +776,26 @@ enum BattlerId GetAnimBattlerId(enum AnimBattler wantedBattler)
 #undef tFramesToWait
 #undef tCurrentPan
 #undef tFrameCounter
+#undef tSongId
 #define tSongId         data[0]
+#undef tPanning
 #define tPanning        data[1]
+#undef tFramesToWait
 #define tFramesToWait   data[2]
+#undef tNumberOfPlays
 #define tNumberOfPlays  data[3]
+#undef tFrameCounter
 #define tFrameCounter   data[8]
 #undef tSongId
 #undef tPanning
 #undef tFramesToWait
 #undef tNumberOfPlays
 #undef tFrameCounter
+#undef tSongId
 #define tSongId         data[0]
+#undef tPanning
 #define tPanning        data[1]
+#undef tFramesToWait
 #define tFramesToWait   data[2]
 #undef tSongId
 #undef tPanning
@@ -2039,10 +2066,15 @@ const struct SpriteTemplate gLuckyChantSmallStarsSpriteTemplate =
     .callback = AnimPetalDanceSmallFlower,
 };
 
+#undef WOOD_HAMMER_SCALE_STEP
 #define WOOD_HAMMER_SCALE_STEP 5
+#undef WOOD_HAMMER_CC_ROTATION_STEP
 #define WOOD_HAMMER_CC_ROTATION_STEP 2
+#undef WOOD_HAMMER_BACKWARDS_DURATION
 #define WOOD_HAMMER_BACKWARDS_DURATION 40
+#undef WOOD_HAMMER_ROTATED_AMOUNT
 #define WOOD_HAMMER_ROTATED_AMOUNT (WOOD_HAMMER_CC_ROTATION_STEP * WOOD_HAMMER_BACKWARDS_DURATION)
+#undef WOOD_HAMMER_SCALED_AMOUNT
 #define WOOD_HAMMER_SCALED_AMOUNT (WOOD_HAMMER_SCALE_STEP * WOOD_HAMMER_BACKWARDS_DURATION)
 const union AffineAnimCmd gWoodHammerHammerAffineAnimCmd_BackwardsRotateAndScale[] =
 {
@@ -2258,7 +2290,9 @@ void AnimWoodHammerSmall(struct Sprite *sprite)
     StoreSpriteCallbackInData6(sprite, DestroySpriteAndMatrix);
 }
 
+#undef HAMMER_X_OFFSET
 #define HAMMER_X_OFFSET 40
+#undef HAMMER_PUNCH_WAIT_FRAMES
 #define HAMMER_PUNCH_WAIT_FRAMES 37
 void AnimWoodHammerHammer(struct Sprite *sprite)
 {
@@ -2373,6 +2407,7 @@ void AnimMoveSmallCloudAnimate(struct Sprite *sprite)
         DestroyAnimSprite(sprite);
 }
 
+#undef ONE_IF_ZERO
 #define ONE_IF_ZERO(x) ((x) > 0 ? (x) : 1)
 void AnimMoveSmallCloud(struct Sprite *sprite)
 {
@@ -3026,18 +3061,31 @@ void AnimConversion(struct Sprite *sprite)
         DestroyAnimSprite(sprite);
 }
 
+#undef tBattlerSpriteId
 #define tBattlerSpriteId    data[0]
+#undef tSpoonPal
 #define tSpoonPal           data[1]
+#undef tBlendSpritesCount
 #define tBlendSpritesCount  data[3]
+#undef tBattlerId
 #define tBattlerId          data[4]
+#undef tIsAllySwitch
 #define tIsAllySwitch       data[5]
+#undef sCounter
 #define sCounter            data[0]
+#undef sSinIndex
 #define sSinIndex           data[1]
+#undef sTaskId
 #define sTaskId             data[2]
+#undef sCounter2
 #define sCounter2           data[3]
+#undef sSinAmplitude
 #define sSinAmplitude       data[4]
+#undef sSinIndexMod
 #define sSinIndexMod        data[5]
+#undef sBattlerFlank
 #define sBattlerFlank       data[6]
+#undef TRY_SIDE_TIMER_BATTLER_ID_SWAP
 #define TRY_SIDE_TIMER_BATTLER_ID_SWAP(battlerAtk, battlerPartner, side, field)    \
     if (gSideTimers[side].field == battlerAtk)                      \
         gSideTimers[side].field = battlerPartner;                   \
@@ -3056,13 +3104,21 @@ void AnimConversion(struct Sprite *sprite)
 #undef sSinAmplitude
 #undef sSinIndexMod
 #undef sBattlerFlank
+#undef sMoveTimer
 #define sMoveTimer      data[0]
+#undef sBlendTableIdx
 #define sBlendTableIdx  data[1]
+#undef sBlendTimer
 #define sBlendTimer     data[2]
+#undef sBlendCycleTime
 #define sBlendCycleTime data[3]
+#undef sX
 #define sX              data[4]
+#undef sY
 #define sY              data[5]
+#undef sVelocX
 #define sVelocX         data[6]
+#undef sVelocY
 #define sVelocY         data[7]
 void AnimRockPolishStreak(struct Sprite *sprite)
 {
@@ -3220,6 +3276,7 @@ const union AffineAnimCmd *const gThinRingShrinkingAffineAnimTable[] =
     gThinRingShrinkingAffineAnimCmds,
 };
 
+#undef NUM_MUSIC_NOTE_PAL_TAGS
 #define NUM_MUSIC_NOTE_PAL_TAGS  3
 const struct SpriteTemplate gRedHeartCharmSpriteTemplate =
 {
@@ -3295,9 +3352,13 @@ const struct SpriteTemplate gRoarOfTimeBombTemplate =
     .callback = AnimSpriteOnMonPos
 };
 
+#undef sAmplitudeX
 #define sAmplitudeX  data[1]
+#undef sCircleSpeed
 #define sCircleSpeed data[2]
+#undef sMoveSteps
 #define sMoveSteps   data[3]
+#undef sAmplitudeY
 #define sAmplitudeY  data[4]
 #undef sAmplitudeX
 #undef sCircleSpeed
@@ -3556,8 +3617,11 @@ const union AnimCmd *const gEclipsingOrbAnimTable[] =
     gEclipsingOrbAnimCmds,
 };
 
+#undef tCounter
 #define tCounter    data[0]
+#undef tDX
 #define tDX         data[6]
+#undef tDY
 #define tDY         data[7]
 #undef tCounter
 void AnimBlackSmoke(struct Sprite *sprite)
@@ -3628,19 +3692,33 @@ void AnimSpikes_Step2(struct Sprite *sprite)
         DestroyAnimSprite(sprite);
 }
 
+#undef IDX_ACTIVE_SPRITES
 #define IDX_ACTIVE_SPRITES 2  
+#undef tState
 #define tState           data[0]
+#undef tTimer
 #define tTimer           data[1]
+#undef tActiveSprites
 #define tActiveSprites   data[IDX_ACTIVE_SPRITES]
+#undef tNumSquishes
 #define tNumSquishes     data[3]
+#undef tBaseX
 #define tBaseX           data[4]
+#undef tBaseY
 #define tBaseY           data[5]
+#undef tSubpriority
 #define tSubpriority     data[6]
+#undef tBattlerSpriteId
 #define tBattlerSpriteId data[15]
+#undef sTimer
 #define sTimer            data[0]
+#undef sVelocX
 #define sVelocX           data[1]
+#undef sVelocY
 #define sVelocY           data[2]
+#undef sTaskId
 #define sTaskId           data[3]
+#undef sActiveSpritesIdx
 #define sActiveSpritesIdx data[4]
 #undef IDX_ACTIVE_SPRITES
 #undef tState
@@ -3656,20 +3734,35 @@ void AnimSpikes_Step2(struct Sprite *sprite)
 #undef sVelocY
 #undef sTaskId
 #undef sActiveSpritesIdx
+#undef IDX_ACTIVE_SPRITES
 #define IDX_ACTIVE_SPRITES 10  
+#undef tState
 #define tState         data[0]
+#undef tTimer
 #define tTimer         data[1]
+#undef tPairNum
 #define tPairNum       data[2]
+#undef tPairMax
 #define tPairMax       data[5]
+#undef tDotOffset
 #define tDotOffset     data[6]
+#undef tIsContest
 #define tIsContest     data[7]
+#undef tActiveSprites
 #define tActiveSprites data[IDX_ACTIVE_SPRITES]
+#undef tStartX
 #define tStartX        data[11]
+#undef tStartY
 #define tStartY        data[12]
+#undef tEndX
 #define tEndX          data[13]
+#undef tEndY
 #define tEndY          data[14]
+#undef sTimer
 #define sTimer            data[0]
+#undef sTaskId
 #define sTaskId           data[1]
+#undef sActiveSpritesIdx
 #define sActiveSpritesIdx data[2]
 #undef IDX_ACTIVE_SPRITES
 #undef tState
@@ -4353,22 +4446,39 @@ void AnimFireSpiralOutward_Step2(struct Sprite *sprite)
         DestroyAnimSprite(sprite);
 }
 
+#undef IDX_ACTIVE_SPRITES
 #define IDX_ACTIVE_SPRITES 6  
+#undef tState
 #define tState            data[0]
+#undef tTimer1
 #define tTimer1           data[1]
+#undef tTimer2
 #define tTimer2           data[2]
+#undef tTimer3
 #define tTimer3           data[3]
+#undef tAttackerY
 #define tAttackerY        data[4]
+#undef tAttackerSide
 #define tAttackerSide     data[5]
+#undef tActiveSprites
 #define tActiveSprites    data[IDX_ACTIVE_SPRITES]
+#undef tAttackerSpriteId
 #define tAttackerSpriteId data[15]
+#undef sSpeedDelay
 #define sSpeedDelay       data[0]
+#undef sLaunchStage
 #define sLaunchStage      data[1]
+#undef sX
 #define sX                data[2]
+#undef sY
 #define sY                data[3]
+#undef sSpeedX
 #define sSpeedX           data[4]
+#undef sSpeedY
 #define sSpeedY           data[5]
+#undef sTaskId
 #define sTaskId           data[6]
+#undef sActiveSpritesIdx
 #define sActiveSpritesIdx data[7]
 #undef IDX_ACTIVE_SPRITES
 #undef tState
@@ -4387,11 +4497,17 @@ void AnimFireSpiralOutward_Step2(struct Sprite *sprite)
 #undef sSpeedY
 #undef sTaskId
 #undef sActiveSpritesIdx
+#undef sState
 #define sState       data[0]
+#undef sBounceTimer
 #define sBounceTimer data[1]
+#undef sBounceDir
 #define sBounceDir   data[2]
+#undef sEndTimer
 #define sEndTimer    data[3]
+#undef sFallDelay
 #define sFallDelay   data[6]
+#undef sTargetY
 #define sTargetY     data[7]
 #undef sState
 #undef sBounceTimer
@@ -4399,10 +4515,15 @@ void AnimFireSpiralOutward_Step2(struct Sprite *sprite)
 #undef sEndTimer
 #undef sFallDelay
 #undef sTargetY
+#undef tShakeNum
 #define tShakeNum    data[0]
+#undef tMaxShakes
 #define tMaxShakes   data[1]
+#undef tShakeOffset
 #define tShakeOffset data[2] 
+#undef tVertical
 #define tVertical    data[3]
+#undef tPatternId
 #define tPatternId   data[4]
 
 // ---- from battle_anim_flying.c ----
@@ -4786,14 +4907,23 @@ void AnimBoneHitProjectile(struct Sprite *sprite)
     StoreSpriteCallbackInData6(sprite, DestroyAnimSprite);
 }
 
+#undef tState
 #define tState               data[0]
+#undef tDelay
 #define tDelay               data[1]
+#undef tTimer
 #define tTimer               data[2]
+#undef tMaxTime
 #define tMaxTime             data[3]
+#undef tbattlerSpriteIds
 #define tbattlerSpriteIds(i) data[9 + (i)]
+#undef tNumBattlers
 #define tNumBattlers         data[13] 
+#undef tInitialX
 #define tInitialX            data[13] 
+#undef tHorizOffset
 #define tHorizOffset         data[14]
+#undef tInitHorizOffset
 #define tInitHorizOffset     data[15]
 #undef tState
 #undef tDelay
@@ -4979,11 +5109,17 @@ void AnimThrowMistBall(struct Sprite *sprite)
     sprite->callback = TranslateAnimSpriteToTargetMonLocation;
 }
 
+#undef tState
 #define tState             data[0]
+#undef tSpriteCount
 #define tSpriteCount       data[1]
+#undef tHailAffineAnimNum
 #define tHailAffineAnimNum data[2]
+#undef tHailStructId
 #define tHailStructId      data[3]
+#undef tInitialDelayTimer
 #define tInitialDelayTimer data[4]
+#undef tHailSpawnTimer
 #define tHailSpawnTimer    data[5]
 #undef tState
 #undef tSpriteCount
@@ -4991,16 +5127,23 @@ void AnimThrowMistBall(struct Sprite *sprite)
 #undef tHailStructId
 #undef tInitialDelayTimer
 #undef tHailSpawnTimer
+#undef sSpawnImpactEffect
 #define sSpawnImpactEffect data[0]
+#undef sTargetX
 #define sTargetX           data[3]
+#undef sTargetY
 #define sTargetY           data[4]
+#undef sAffineAnimNum
 #define sAffineAnimNum     data[5]
+#undef sOwnerTaskId
 #define sOwnerTaskId       data[6]
+#undef sOwnerTaskSpriteCountField
 #define sOwnerTaskSpriteCountField data[7]
 #undef sSpawnImpactEffect
 #undef sTargetX
 #undef sTargetY
 #undef sAffineAnimNum
+#undef sTimer
 #define sTimer data[0]
 #undef sTimer
 #undef sOwnerTaskId
@@ -5199,12 +5342,19 @@ void AnimTask_ShakeTargetBasedOnMovePowerOrDmg_Step(u8 taskId)
     }
 }
 
+#undef tSpriteId
 #define tSpriteId   data[0]
+#undef tRotSpeed
 #define tRotSpeed   data[1]
+#undef tRotCurr
 #define tRotCurr    data[2]
+#undef tPhase
 #define tPhase      data[3]
+#undef tFrames
 #define tFrames     data[4]
+#undef tPlayerSide
 #define tPlayerSide data[5]
+#undef tRotMax
 #define tRotMax     data[6] 
 #undef tSpriteId
 #undef tRotSpeed
@@ -5215,19 +5365,33 @@ void AnimTask_ShakeTargetBasedOnMovePowerOrDmg_Step(u8 taskId)
 #undef tRotMax
 
 // ---- from battle_anim_mons.c ----
+#undef TAG_MOVE_EFFECT_MON_1
 #define TAG_MOVE_EFFECT_MON_1 55125
+#undef TAG_MOVE_EFFECT_MON_2
 #define TAG_MOVE_EFFECT_MON_2 55126
+#undef sCirclePos
 #define sCirclePos    data[0]
+#undef sAmplitude
 #define sAmplitude    data[1]
+#undef sCircleSpeed
 #define sCircleSpeed  data[2]
+#undef sDuration
 #define sDuration     data[3]
+#undef sAmplitudeSpeed
 #define sAmplitudeSpeed  data[4]
+#undef sAmplitudeChange
 #define sAmplitudeChange data[5]
+#undef sAmplitudeX
 #define sAmplitudeX sAmplitude
+#undef sAmplitudeY
 #define sAmplitudeY data[4]
+#undef sCirclePosX
 #define sCirclePosX   sCirclePos
+#undef sCircleSpeedX
 #define sCircleSpeedX sCircleSpeed
+#undef sCirclePosY
 #define sCirclePosY   data[4]
+#undef sCircleSpeedY
 #define sCircleSpeedY data[5]
 #undef sCirclePos
 #undef sAmplitude
@@ -5241,13 +5405,21 @@ void AnimTask_ShakeTargetBasedOnMovePowerOrDmg_Step(u8 taskId)
 #undef sCircleSpeedX
 #undef sCirclePosY
 #undef sCircleSpeedY
+#undef sStepsX
 #define sStepsX  data[0]
+#undef sStartX
 #define sStartX  data[1]
+#undef sTargetX
 #define sTargetX data[2]
+#undef sStartY
 #define sStartY  data[3]
+#undef sTargetY
 #define sTargetY data[4]
+#undef sMoveSteps
 #define sMoveSteps data[0]
+#undef sSpeedX
 #define sSpeedX    data[1]
+#undef sSpeedY
 #define sSpeedY    data[2]
 #undef sStepsX
 #undef sStartX
@@ -5278,8 +5450,11 @@ bool32 InitSpritePosToAnimBattler(enum AnimBattler animBattlerId, struct Sprite 
     return TRUE;
 }
 
+#undef BG_ANIM_PAL_1
 #define BG_ANIM_PAL_1        8
+#undef BG_ANIM_PAL_2
 #define BG_ANIM_PAL_2        9
+#undef BG_ANIM_PAL_CONTEST
 #define BG_ANIM_PAL_CONTEST 14
 void SetToPartnerPositions(enum BattlerId battler, bool8 respectMonPicOffsets, s16 *x, s16 *y)
 {
@@ -5312,15 +5487,25 @@ void SetToPartnerPositions(enum BattlerId battler, bool8 respectMonPicOffsets, s
     *y = returnY;
 }
 
+#undef tBattlerSpriteId
 #define tBattlerSpriteId data[0]
+#undef tMoveSpeed
 #define tMoveSpeed       data[1]
+#undef tState
 #define tState           data[2]
+#undef tCounter
 #define tCounter         data[3]
+#undef tPaletteNum
 #define tPaletteNum      data[4]
+#undef tNumTracesActive
 #define tNumTracesActive data[5]
+#undef tPriority
 #define tPriority        data[6]
+#undef sActiveTime
 #define sActiveTime data[0]
+#undef sTaskId
 #define sTaskId     data[1]
+#undef sSpriteId
 #define sSpriteId   data[2]
 #undef tBattlerSpriteId
 #undef tMoveSpeed
@@ -6609,8 +6794,11 @@ void SpriteCB_LockingJawFinish(struct Sprite *sprite)
         DestroySpriteAndMatrix(sprite);
 }
 
+#undef sVerticalTime
 #define sVerticalTime sprite->data[0]
+#undef sHorizontalTime
 #define sHorizontalTime sprite->data[1]
+#undef sMovingBackHorizontally
 #define sMovingBackHorizontally sprite->data[2]
 #undef sVerticalTime
 #undef sHorizontalTime
@@ -6662,11 +6850,17 @@ void AnimTask_DynamaxGrowthStep(u8 taskId)
         DestroyAnimVisualTask(taskId);
 }
 
+#undef tSpriteId
 #define tSpriteId data[0]
+#undef tTimer
 #define tTimer data[1]
+#undef tInitialXPos
 #define tInitialXPos data[2]
+#undef tInitialYPos
 #define tInitialYPos data[3]
+#undef tSide
 #define tSide data[4]
+#undef tAnimLengthTime
 #define tAnimLengthTime data[5]
 #undef tSpriteId
 #undef tTimer
@@ -6793,7 +6987,9 @@ void SpriteCB_MaxFlutterbyStep2(struct Sprite* sprite)
     }
 }
 
+#undef PRIMAL_PULSE_SCALE_SIZE
 #define PRIMAL_PULSE_SCALE_SIZE 16
+#undef PRIMAL_PULSE_FRAME_COUNT
 #define PRIMAL_PULSE_FRAME_COUNT 4
 
 // ---- from battle_anim_normal.c ----
@@ -6922,13 +7118,21 @@ void AnimMovePowerSwapGuardSwap(struct Sprite *sprite)
     sprite->callback = AnimMovePowerSwapGuardSwapWait;
 }
 
+#undef sTimer
 #define sTimer           data[0]
+#undef sDelay
 #define sDelay           data[1]
+#undef sNumBlends
 #define sNumBlends       data[2]
+#undef sColor1
 #define sColor1          data[3]
+#undef sBlendY1
 #define sBlendY1         data[4]
+#undef sColor2
 #define sColor2          data[5]
+#undef sBlendY2
 #define sBlendY2         data[6]
+#undef sPaletteSelector
 #define sPaletteSelector data[7]
 #undef sTimer
 #undef sDelay
@@ -6938,15 +7142,25 @@ void AnimMovePowerSwapGuardSwap(struct Sprite *sprite)
 #undef sColor2
 #undef sBlendY2
 #undef sPaletteSelector
+#undef tPalSelector
 #define tPalSelector   data[0]  
+#undef tPalTag
 #define tPalTag        data[0]  
+#undef tDelay
 #define tDelay         data[1]
+#undef tNumBlends
 #define tNumBlends     data[2]
+#undef tInitialBlendY
 #define tInitialBlendY data[3]
+#undef tTargetBlendY
 #define tTargetBlendY  data[4]
+#undef tBlendColor
 #define tBlendColor    data[5]
+#undef tRestoreBlend
 #define tRestoreBlend  data[8]
+#undef tPalSelectorHi
 #define tPalSelectorHi data[9]
+#undef tPalSelectorLo
 #define tPalSelectorLo data[10]
 #undef tPalSelector
 #undef tPalTag
@@ -6958,13 +7172,21 @@ void AnimMovePowerSwapGuardSwap(struct Sprite *sprite)
 #undef tRestoreBlend
 #undef tPalSelectorHi
 #undef tPalSelectorLo
+#undef tTimer
 #define tTimer     data[0]
+#undef tDelay
 #define tDelay     data[1]
+#undef tNumBlends
 #define tNumBlends data[2]
+#undef tColor1
 #define tColor1    data[3]
+#undef tBlendY1
 #define tBlendY1   data[4]
+#undef tColor2
 #define tColor2    data[5]
+#undef tBlendY2
 #define tBlendY2   data[6]
+#undef tAnimTag
 #define tAnimTag   data[7]
 #undef tTimer
 #undef tDelay
@@ -6974,13 +7196,21 @@ void AnimMovePowerSwapGuardSwap(struct Sprite *sprite)
 #undef tColor2
 #undef tBlendY2
 #undef tAnimTag
+#undef tTimer
 #define tTimer         data[0]
+#undef tLength
 #define tLength        data[1]
+#undef tFlagsScenery
 #define tFlagsScenery  data[2]
+#undef tFlagsAttacker
 #define tFlagsAttacker data[3]
+#undef tFlagsTarget
 #define tFlagsTarget   data[4]
+#undef tColorR
 #define tColorR        data[5]
+#undef tColorG
 #define tColorG        data[6]
+#undef tColorB
 #define tColorB        data[7]
 #undef tTimer
 #undef tLength
@@ -6990,13 +7220,21 @@ void AnimMovePowerSwapGuardSwap(struct Sprite *sprite)
 #undef tColorR
 #undef tColorG
 #undef tColorB
+#undef sShakeVelocity
 #define sShakeVelocity data[0]
+#undef sShakeTimer
 #define sShakeTimer    data[1]
+#undef sShakeDuration
 #define sShakeDuration data[2]
+#undef sTimer
 #define sTimer         data[3]
+#undef sOriginalValue
 #define sOriginalValue data[4]
+#undef sType
 #define sType          data[5]
+#undef sShakePtrLo
 #define sShakePtrLo    data[6]
+#undef sShakePtrHi
 #define sShakePtrHi    data[7]
 void AnimShakeMonOrBattlePlatforms(struct Sprite *sprite)
 {
@@ -7091,10 +7329,15 @@ void AnimShakeMonOrBattlePlatforms_UpdateCoordOffsetEnabled(void)
 #undef sType
 #undef sShakePtrLo
 #undef sShakePtrHi
+#undef tXOffset
 #define tXOffset     data[0]
+#undef tYOffset
 #define tYOffset     data[1]
+#undef tNumShakes
 #define tNumShakes   data[2]
+#undef tTimer
 #define tTimer       data[3]
+#undef tShakeDelay
 #define tShakeDelay  data[8]
 #undef tXOffset
 #undef tYOffset
@@ -7973,19 +8216,29 @@ void AnimParticleInVortex_Step(struct Sprite *sprite)
     }
 }
 
+#undef tBlendTimer
 #define tBlendTimer     data[10]
+#undef tBlend
 #define tBlend          data[11]
+#undef tFullAlphaTimer
 #define tFullAlphaTimer data[11] 
+#undef tState
 #define tState          data[12]
 #undef tBlendTimer
 #undef tBlend
 #undef tFullAlphaTimer
 #undef tState
+#undef sState
 #define sState       data[0]
+#undef sVelocityX
 #define sVelocityX   data[1] 
+#undef sVelocityY
 #define sVelocityY   data[2] 
+#undef sFractionalX
 #define sFractionalX data[3] 
+#undef sFractionalY
 #define sFractionalY data[4] 
+#undef sMirroredX
 #define sMirroredX   data[5] 
 void AnimFlyingSandCrescent(struct Sprite *sprite)
 {
@@ -8061,21 +8314,33 @@ void AnimRockBlastRock(struct Sprite *sprite)
 
 
 // ---- from battle_anim_sound_tasks.c ----
+#undef tSpecies
 #define tSpecies data[1]
+#undef tPan
 #define tPan     data[2]
+#undef tState
 #define tState   data[9]
+#undef tLastCry
 #define tLastCry data[10] 
 #undef tSpecies
 #undef tPan
 #undef tState
 #undef tLastCry
+#undef tSongNum
 #define tSongNum        data[0]
+#undef tPan
 #define tPan            data[1]
+#undef tCurrentVolume
 #define tCurrentVolume  data[2]
+#undef tIncrementVal
 #define tIncrementVal   data[3]
+#undef tTargetVolume
 #define tTargetVolume   data[4]
+#undef tDelay
 #define tDelay          data[5]
+#undef tFrameCounter
 #define tFrameCounter   data[6]
+#undef tInitialVolume
 #define tInitialVolume  data[7]
 void SoundTask_PlaySeChangingVolume(u8 taskId)
 {
@@ -8128,22 +8393,39 @@ void SoundTask_SeVolumeChange(u8 taskId)
 
 
 // ---- from battle_anim_utility_funcs.c ----
+#undef aDecrease
 #define aDecrease         data[0]
+#undef aAnimStatId
 #define aAnimStatId       data[1]
+#undef aIsTarget
 #define aIsTarget         data[2]
+#undef aMultipleBattlers
 #define aMultipleBattlers data[3] 
+#undef aSharply
 #define aSharply          data[4]
+#undef tAnimSpriteId1
 #define tAnimSpriteId1    data[0]
+#undef tVelocity
 #define tVelocity         data[1]
+#undef tMultipleBattlers
 #define tMultipleBattlers data[2]
+#undef tAnimSpriteId2
 #define tAnimSpriteId2    data[3]
+#undef tTargetBlend
 #define tTargetBlend      data[4]
+#undef tWaitTime
 #define tWaitTime         data[5]
+#undef tHidBattler2
 #define tHidBattler2      data[6]
+#undef tBattler2SpriteId
 #define tBattler2SpriteId data[7]
+#undef tWaitTimer
 #define tWaitTimer        data[10]
+#undef tFadeTimer
 #define tFadeTimer        data[11]
+#undef tBlend
 #define tBlend            data[12]
+#undef tState
 #define tState            data[15]
 #undef aDecrease
 #undef aAnimStatId
@@ -8372,9 +8654,13 @@ void AnimKnockOffAquaTailStep(struct Sprite *sprite)
     sprite->data[2]++;
 }
 
+#undef tRaindropSpawnTimer
 #define tRaindropSpawnTimer    data[0]
+#undef tRaindropUnused
 #define tRaindropUnused        data[1]
+#undef tRaindropSpawnInterval
 #define tRaindropSpawnInterval data[2]
+#undef tRaindropSpawnDuration
 #define tRaindropSpawnDuration data[3] 
 #undef tRaindropSpawnTimer
 #undef tRaindropUnused
@@ -8464,19 +8750,33 @@ void AnimSmallBubblePair_Step(struct Sprite *sprite)
         DestroyAnimSprite(sprite);
 }
 
+#undef tRainState
 #define tRainState data[0]
+#undef tWaterSpoutPower
 #define tWaterSpoutPower data[1]
+#undef tDropTaskDelay
 #define tDropTaskDelay data[2]
+#undef tDropInitialXPos
 #define tDropInitialXPos data[4]
+#undef tDropXRange
 #define tDropXRange data[5]
+#undef tDropEndYPos
 #define tDropEndYPos data[6]
+#undef tDropXPos
 #define tDropXPos data[7]
+#undef tSineTableIndex
 #define tSineTableIndex data[8]
+#undef tCurrentDropSprites
 #define tCurrentDropSprites data[9]
+#undef tDropHasHit
 #define tDropHasHit data[10]
+#undef tCreatedDropSprites
 #define tCreatedDropSprites data[11]
+#undef tMaxDropSprites
 #define tMaxDropSprites data[12]
+#undef tShakeTasksCreated
 #define tShakeTasksCreated data[13]
+#undef tDropInitialYPos
 #define tDropInitialYPos data[14]
 void AnimTask_BrineRain(u8 taskId)
 {
