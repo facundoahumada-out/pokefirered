@@ -55,6 +55,7 @@
       "flag": "0"
     },
     {
+      "local_id": "LOCALID_VERMILION_OLD_MAN_2",
       "type": "object",
       "graphics_id": "OBJ_EVENT_GFX_OLD_MAN_2",
       "x": 36,
@@ -69,6 +70,7 @@
       "flag": "0"
     },
     {
+      "local_id": "LOCALID_VERMILION_MACHOP",
       "type": "object",
       "graphics_id": "OBJ_EVENT_GFX_MACHOP",
       "x": 35,

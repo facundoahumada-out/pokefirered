@@ -1,4 +1,5 @@
 mapscripts VermilionCity_MapScripts {
+    MAP_SCRIPT_ON_LOAD: VermilionCity_OnLoad
     MAP_SCRIPT_ON_TRANSITION: VermilionCity_OnTransition
     MAP_SCRIPT_ON_FRAME_TABLE [
         VAR_MAP_SCENE_VERMILION_CITY, 2: VermilionCity_EventScript_ExitSSAnne
@@ -23,7 +24,83 @@ movement(global) VermilionCity_Movement_ExitSSAnne {
 script VermilionCity_OnTransition {
     setworldmapflag(FLAG_WORLD_MAP_VERMILION_CITY)
     call_if_set(FLAG_TALKED_TO_OAKS_AIDE_IN_VERMILION, VermilionCity_EventScript_HideOaksAide)
+    call_if_set(FLAG_SYS_GAME_CLEAR, VermilionCity_EventScript_MoveNpcsForLighthouse)
     end
+}
+
+script VermilionCity_EventScript_MoveNpcsForLighthouse {
+    setobjectxyperm(LOCALID_VERMILION_OLD_MAN_2, 36, 13)
+    setobjectxyperm(LOCALID_VERMILION_MACHOP, 37, 13)
+    return
+}
+
+script VermilionCity_OnLoad {
+    call_if_set(FLAG_SYS_GAME_CLEAR, VermilionCity_EventScript_SetLighthouse)
+    end
+}
+
+// Lighthouse built after beating the Pokemon League.
+// (33, 5) and (37, 5) are skipped so the trees stay visible.
+script VermilionCity_EventScript_SetLighthouse {
+    setmetatile(33, 1, 0x330, TRUE)
+    setmetatile(34, 1, 0x331, TRUE)
+    setmetatile(35, 1, 0x332, TRUE)
+    setmetatile(36, 1, 0x333, TRUE)
+    setmetatile(37, 1, 0x334, TRUE)
+    setmetatile(33, 2, 0x338, TRUE)
+    setmetatile(34, 2, 0x339, TRUE)
+    setmetatile(35, 2, 0x33A, TRUE)
+    setmetatile(36, 2, 0x33B, TRUE)
+    setmetatile(37, 2, 0x33C, TRUE)
+    setmetatile(33, 3, 0x340, TRUE)
+    setmetatile(34, 3, 0x341, TRUE)
+    setmetatile(35, 3, 0x342, TRUE)
+    setmetatile(36, 3, 0x343, TRUE)
+    setmetatile(37, 3, 0x344, TRUE)
+    setmetatile(33, 4, 0x348, TRUE)
+    setmetatile(34, 4, 0x349, TRUE)
+    setmetatile(35, 4, 0x34A, TRUE)
+    setmetatile(36, 4, 0x34B, TRUE)
+    setmetatile(37, 4, 0x34C, TRUE)
+    setmetatile(34, 5, 0x351, TRUE)
+    setmetatile(35, 5, 0x352, TRUE)
+    setmetatile(36, 5, 0x353, TRUE)
+    setmetatile(33, 6, 0x358, TRUE)
+    setmetatile(34, 6, 0x359, TRUE)
+    setmetatile(35, 6, 0x35A, TRUE)
+    setmetatile(36, 6, 0x35B, TRUE)
+    setmetatile(37, 6, 0x35C, TRUE)
+    setmetatile(33, 7, 0x360, TRUE)
+    setmetatile(34, 7, 0x361, TRUE)
+    setmetatile(35, 7, 0x362, TRUE)
+    setmetatile(36, 7, 0x363, TRUE)
+    setmetatile(37, 7, 0x364, TRUE)
+    setmetatile(33, 8, 0x368, TRUE)
+    setmetatile(34, 8, 0x369, TRUE)
+    setmetatile(35, 8, 0x36A, TRUE)
+    setmetatile(36, 8, 0x36B, TRUE)
+    setmetatile(37, 8, 0x36C, TRUE)
+    setmetatile(33, 9, 0x370, TRUE)
+    setmetatile(34, 9, 0x371, TRUE)
+    setmetatile(35, 9, 0x372, TRUE)
+    setmetatile(36, 9, 0x373, TRUE)
+    setmetatile(37, 9, 0x374, TRUE)
+    setmetatile(33, 10, 0x378, TRUE)
+    setmetatile(34, 10, 0x379, TRUE)
+    setmetatile(35, 10, 0x37A, TRUE)
+    setmetatile(36, 10, 0x37B, TRUE)
+    setmetatile(37, 10, 0x37C, TRUE)
+    setmetatile(33, 11, 0x380, TRUE)
+    setmetatile(34, 11, 0x381, TRUE)
+    setmetatile(35, 11, 0x382, TRUE)
+    setmetatile(36, 11, 0x383, TRUE)
+    setmetatile(37, 11, 0x384, TRUE)
+    setmetatile(33, 12, 0x388, TRUE)
+    setmetatile(34, 12, 0x389, TRUE)
+    setmetatile(35, 12, 0x38A, TRUE)
+    setmetatile(36, 12, 0x38B, TRUE)
+    setmetatile(37, 12, 0x38C, TRUE)
+    return
 }
 
 script VermilionCity_EventScript_HideOaksAide {
