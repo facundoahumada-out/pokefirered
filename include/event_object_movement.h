@@ -49,6 +49,7 @@ enum {
 #define OBJ_EVENT_PAL_TAG_RS_GROUDON_REFLECTION       0x111A
 #define OBJ_EVENT_PAL_TAG_RS_SUBMARINE_SHADOW         0x111B
 #define OBJ_EVENT_PAL_TAG_MT_ITEM                     0x111C
+#define OBJ_EVENT_PAL_TAG_HONEY_TREE                  0x111D
 #define OBJ_EVENT_PAL_TAG_NONE                        0x11FF
 
 // Reflection palettes are loaded as copies tagged with the tag of the palette they reflect plus this offset,

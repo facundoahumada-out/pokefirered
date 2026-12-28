@@ -457,6 +457,10 @@ gSpecials::
 	def_special GetMushroomPatchItem
 	def_special PickMushroomPatch
 	def_special RefreshMushroomPatchesOnMap
+	def_special GetHoneyTreeState
+	def_special SlatherHoneyTree
+	def_special ClearHoneyTree
+	def_special CreateHoneyTreeWildMon
 	def_special BufferMoveTutorPrice
 	def_special CanPayMoveTutorPrice
 	def_special PayMoveTutorPrice

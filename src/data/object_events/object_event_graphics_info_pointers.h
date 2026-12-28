@@ -157,6 +157,7 @@ const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_MintBlue;
 const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_MintGreen;
 const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_MintPink;
 const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_MintYellow;
+const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_HoneyTree;
 
 
 const struct ObjectEventGraphicsInfo *const gObjectEventGraphicsInfoPointers[NUM_OBJ_EVENT_GFX] = {
@@ -319,4 +320,5 @@ const struct ObjectEventGraphicsInfo *const gObjectEventGraphicsInfoPointers[NUM
     [OBJ_EVENT_GFX_MINT_GREEN]               = &gObjectEventGraphicsInfo_MintGreen,
     [OBJ_EVENT_GFX_MINT_PINK]                = &gObjectEventGraphicsInfo_MintPink,
     [OBJ_EVENT_GFX_MINT_YELLOW]              = &gObjectEventGraphicsInfo_MintYellow,
+    [OBJ_EVENT_GFX_HONEY_TREE]               = &gObjectEventGraphicsInfo_HoneyTree,
 };

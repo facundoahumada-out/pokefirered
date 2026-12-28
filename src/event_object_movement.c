@@ -452,6 +452,7 @@ static const struct SpritePalette sObjectEventSpritePalettes[] = {
     {gObjectEventPal_SSAnne,                  OBJ_EVENT_PAL_TAG_SS_ANNE},
     {gObjectEventPal_Seagallop,               OBJ_EVENT_PAL_TAG_SEAGALLOP},
     {gObjectEventPal_MtItem,                  OBJ_EVENT_PAL_TAG_MT_ITEM},
+    {gObjectEventPal_HoneyTree,               OBJ_EVENT_PAL_TAG_HONEY_TREE},
     {NULL,                                    OBJ_EVENT_PAL_TAG_NONE},
 };
 
@@ -2215,6 +2216,31 @@ void UpdateObjectEventCoordsForCameraUpdate(void)
     }
 }
 
+// Devuelve TRUE si un objeto situado en (objX, objY) ocupa la casilla (x, y).
+// Los objetos con tileWidth/tileHeight > 1 (p. ej. el arbol de miel) ocupan tambien
+// las casillas a su derecha y por encima: la casilla del evento es la esquina inferior izquierda.
+static bool8 ObjectEventOccupiesCoords(struct ObjectEvent *objectEvent, s16 objX, s16 objY, s16 x, s16 y)
+{
+    const struct ObjectEventGraphicsInfo *graphicsInfo;
+    u8 tileWidth, tileHeight;
+
+    if (objX == x && objY == y)
+        return TRUE;
+
+    graphicsInfo = GetObjectEventGraphicsInfo(objectEvent->graphicsId);
+    tileWidth = graphicsInfo->tileWidth;
+    tileHeight = graphicsInfo->tileHeight;
+    if (tileWidth <= 1 && tileHeight <= 1)
+        return FALSE;
+    if (tileWidth == 0)
+        tileWidth = 1;
+    if (tileHeight == 0)
+        tileHeight = 1;
+
+    return x >= objX && x < objX + tileWidth
+        && y <= objY && y > objY - tileHeight;
+}
+
 u8 GetObjectEventIdByPosition(u16 x, u16 y, u8 elevation)
 {
     u8 i;
@@ -2223,8 +2249,7 @@ u8 GetObjectEventIdByPosition(u16 x, u16 y, u8 elevation)
     {
         if (gObjectEvents[i].active)
         {
-            if (gObjectEvents[i].currentCoords.x == x
-             && gObjectEvents[i].currentCoords.y == y
+            if (ObjectEventOccupiesCoords(&gObjectEvents[i], gObjectEvents[i].currentCoords.x, gObjectEvents[i].currentCoords.y, x, y)
              && ObjectEventDoesElevationMatch(&gObjectEvents[i], elevation))
                 return i;
         }
@@ -4963,7 +4988,8 @@ static bool8 DoesObjectCollideWithObjectAt(struct ObjectEvent *objectEvent, s16 
         curObject = &gObjectEvents[i];
         if (curObject->active && curObject != objectEvent)
         {
-            if ((curObject->currentCoords.x == x && curObject->currentCoords.y == y) || (curObject->previousCoords.x == x && curObject->previousCoords.y == y))
+            if (ObjectEventOccupiesCoords(curObject, curObject->currentCoords.x, curObject->currentCoords.y, x, y)
+             || ObjectEventOccupiesCoords(curObject, curObject->previousCoords.x, curObject->previousCoords.y, x, y))
             {
                 if (AreElevationsCompatible(objectEvent->currentElevation, curObject->currentElevation))
                     return TRUE;

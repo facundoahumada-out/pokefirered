@@ -9,6 +9,7 @@
 #include "quest_log.h"
 #include "rtc.h"
 #include "script.h"
+#include "constants/maps.h"
 #include "constants/map_groups.h"
 #include "constants/weather.h"
 #include "constants/field_weather.h"
@@ -155,47 +156,24 @@ static const struct GlassLightPoint sGlassLightGradient[] =
 
 extern const struct Tileset gTileset_General;
 
+/* Maps in which the glass palette is lit at night. The glass of every other map stays unlit,
+ * so the windows can be (re)done map by map: once a map's windows are ready, add it here.
+ * Example:
+ *     MAP_PALLET_TOWN,
+ */
+static const u16 sDnsGlassMaps[] =
+{
+    MAP_UNDEFINED, // Placeholder so the array isn't empty; never matches a real map
+};
+
 /* Extra colours that light up at night, for anything that isn't drawn with the glass palette.
  * Each entry is only applied while its tileset is loaded in the current map.
  * Example (declare the tileset first):
  *     extern const struct Tileset gTileset_PalletTown;
  *     { &gTileset_PalletTown, 9, 8, LIGHT_WINDOW_BRIGHT },
  */
-extern const struct Tileset gTileset_CeladonCity;
-extern const struct Tileset gTileset_SSAnne;
-extern const struct Tileset gTileset_PalletTown;
-extern const struct Tileset gTileset_DepartmentStore;
-extern const struct Tileset gTileset_Condominiums;
-
 static const struct DnsLightColour sDnsLightColours[] =
 {
-    { &gTileset_CeladonCity, 10, 9, LIGHT_WINDOW_SHINE }, // White side of the Department Store windows
-    // S.S. Anne deck: the glass of the portholes and the cabin windows uses colours 12-15 of palette 10
-    { &gTileset_SSAnne, 10, 12, LIGHT_WINDOW_DARK },
-    { &gTileset_SSAnne, 10, 13, LIGHT_WINDOW_MID },
-    { &gTileset_SSAnne, 10, 14, LIGHT_WINDOW_BRIGHT },
-    { &gTileset_SSAnne, 10, 15, LIGHT_WINDOW_SHINE },
-    // Pallet Town street lamp bulbs: colours 8-11 of the glass palette, lit from the lightest to the
-    // darkest shade of the window glass (instead of the ones their brightness would give them).
-    // Colour 11 is black during the day, so it's never lit by the glass gradient and needs its own entry.
-    { &gTileset_PalletTown, GLASS_PALETTE, 8, LIGHT_WINDOW_SHINE },
-    { &gTileset_PalletTown, GLASS_PALETTE, 9, LIGHT_WINDOW_BRIGHT },
-    { &gTileset_PalletTown, GLASS_PALETTE, 10, LIGHT_WINDOW_MID },
-    { &gTileset_PalletTown, GLASS_PALETTE, 11, LIGHT_WINDOW_DARK },
-    // Celadon Department Store roof: glass of the windows of the facade (colours 13-15 and the white reflection 11 of palette 9)
-    { &gTileset_DepartmentStore, 9, 13, LIGHT_WINDOW_MID },
-    { &gTileset_DepartmentStore, 9, 14, LIGHT_WINDOW_BRIGHT },
-    { &gTileset_DepartmentStore, 9, 15, LIGHT_WINDOW_SHINE },
-    { &gTileset_DepartmentStore, 9, 11, LIGHT_WINDOW_WHITE },
-    // Celadon Department Store roof: the sky around the building is colour 9 of Building's palette 0.
-    // It's keyed on the secondary tileset so it doesn't affect other maps that use Building.
-    { &gTileset_DepartmentStore, 0, 9, NIGHT_SKY },
-    // Celadon Condominiums roof: glass of the windows of the facade (colours 11-12 of palette 2)
-    { &gTileset_Condominiums, 2, 12, LIGHT_WINDOW_MID },
-    { &gTileset_Condominiums, 2, 11, LIGHT_WINDOW_SHINE },
-    // Celadon Condominiums roof: the sky uses colour 13 of palette 8, which no other tile uses (the palettes
-    // are shared with Silph Co.), so the planters, drawn with the same blue of Building's palette 0, aren't darkened
-    { &gTileset_Condominiums, 8, 13, NIGHT_SKY },
     {NULL}, // Terminator
 };
 
@@ -580,6 +558,19 @@ static u16 GetGlassLight(u32 brightness)
     return light;
 }
 
+static bool8 IsGlassLitInCurrentMap(void)
+{
+    u32 i;
+    u16 mapId = (gSaveBlock1Ptr->location.mapGroup << 8) | gSaveBlock1Ptr->location.mapNum;
+
+    for (i = 0; i < ARRAY_COUNT(sDnsGlassMaps); i++)
+    {
+        if (sDnsGlassMaps[i] == mapId)
+            return TRUE;
+    }
+    return FALSE;
+}
+
 static void UpdateGlassPalette(const struct MapLayout *mapLayout)
 {
     const u16 *glass, *source;
@@ -587,7 +578,8 @@ static void UpdateGlassPalette(const struct MapLayout *mapLayout)
 
     if (mapLayout == NULL
      || mapLayout->primaryTileset != &gTileset_General
-     || mapLayout->secondaryTileset == NULL)
+     || mapLayout->secondaryTileset == NULL
+     || !IsGlassLitInCurrentMap())
     {
         sGlassPalette = NULL;
         return;

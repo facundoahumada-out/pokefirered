@@ -831,6 +831,10 @@ static const struct SpriteFrameImage sPicTable_MintYellow[] = {
     overworld_frame(gObjectEventPic_MintYellow, 2, 2, 2),
 };
 
+static const struct SpriteFrameImage sPicTable_HoneyTree[] = {
+    obj_frame_tiles(gObjectEventPic_HoneyTree),
+};
+
 static const struct SpriteFrameImage sPicTable_ProfOak[] = {
     overworld_frame(gObjectEventPic_ProfOak, 2, 4, 0),
     overworld_frame(gObjectEventPic_ProfOak, 2, 4, 1),

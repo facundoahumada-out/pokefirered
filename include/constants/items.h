@@ -574,7 +574,10 @@
 
 #define ITEM_EVIOLITE 450
 
-#define ITEMS_COUNT 451
+// Se unta en los arboles de miel (ver src/honey_tree.c)
+#define ITEM_HONEY 451
+
+#define ITEMS_COUNT 452
 
 #define ITEM_TO_BERRY(itemId)(((itemId - FIRST_BERRY_INDEX) + 1))
 #define MAIL_NONE 0xFF

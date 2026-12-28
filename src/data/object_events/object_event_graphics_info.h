@@ -1176,6 +1176,28 @@ const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_MintYellow = {
     .affineAnims = gDummySpriteAffineAnimTable,
 };
 
+// Arbol de miel: bloquea 2x2 casillas (la del evento, la de su derecha y las dos de encima).
+const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_HoneyTree = {
+    .tileTag = TAG_NONE,
+    .paletteTag = OBJ_EVENT_PAL_TAG_HONEY_TREE,
+    .reflectionPaletteTag = OBJ_EVENT_PAL_TAG_NONE,
+    .size = 1152,
+    .width = 48,
+    .height = 48,
+    .paletteSlot = PALSLOT_NPC_SPECIAL,
+    .shadowSize = SHADOW_SIZE_L,
+    .inanimate = TRUE,
+    .disableReflectionPaletteLoad = TRUE,
+    .tracks = TRACKS_NONE,
+    .tileWidth = 2,
+    .tileHeight = 2,
+    .oam = &gObjectEventBaseOam_64x64,
+    .subspriteTables = gObjectEventSpriteOamTables_HoneyTree,
+    .anims = sAnimTable_Inanimate,
+    .images = sPicTable_HoneyTree,
+    .affineAnims = gDummySpriteAffineAnimTable,
+};
+
 const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_ProfOak = {
     .tileTag = TAG_NONE,
     .paletteTag = OBJ_EVENT_PAL_TAG_NPC_WHITE,

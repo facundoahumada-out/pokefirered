@@ -281,6 +281,8 @@ struct ObjectEventGraphicsInfo
              u8 inanimate:1;
              u8 disableReflectionPaletteLoad:1;
     /*0x0D*/ u8 tracks;
+    /*0x0E*/ u8 tileWidth;  // Casillas que ocupa hacia la derecha para hablar/colisionar (0 o 1 = normal)
+    /*0x0F*/ u8 tileHeight; // Casillas que ocupa hacia arriba para hablar/colisionar (0 o 1 = normal)
     /*0x10*/ const struct OamData *oam;
     /*0x14*/ const struct SubspriteTable *subspriteTables;
     /*0x18*/ const union AnimCmd *const *anims;

@@ -1,0 +1,79 @@
+// Script general de los arboles de miel (estilo Diamante/Perla). Logica en src/honey_tree.c.
+//
+// Para poner un arbol en cualquier mapa, en Porymap:
+//   - Objeto con graphics_id OBJ_EVENT_GFX_HONEY_TREE (u otro grafico)
+//   - script: HoneyTree_EventScript
+//   - trainer_sight_or_berry_tree_id: ID unico del arbol, de 1 a HONEY_TREE_COUNT (21)
+script HoneyTree_EventScript {
+    lock
+    specialvar(VAR_RESULT, GetHoneyTreeState)
+    switch (var(VAR_RESULT)) {
+        case HONEY_TREE_STATE_READY:
+            goto(HoneyTree_EventScript_Battle)
+        case HONEY_TREE_STATE_WAITING:
+            msgbox(HoneyTree_Text_Waiting)
+            release
+            end
+        case HONEY_TREE_STATE_INVALID:
+            // El evento no tiene un ID valido (1..HONEY_TREE_COUNT): solo se muestra el texto.
+            msgbox(HoneyTree_Text_SweetTree)
+            release
+            end
+        case HONEY_TREE_STATE_EXPIRED:
+            msgbox(HoneyTree_Text_Expired)
+    }
+    msgbox(HoneyTree_Text_SweetTree)
+    checkitem(ITEM_HONEY)
+    if (var(VAR_RESULT) == FALSE) {
+        release
+        end
+    }
+    msgbox(HoneyTree_Text_AskSlather, MSGBOX_YESNO)
+    if (var(VAR_RESULT) == NO) {
+        release
+        end
+    }
+    removeitem(ITEM_HONEY)
+    special(SlatherHoneyTree)
+    msgbox(HoneyTree_Text_Slathered)
+    release
+    end
+}
+
+script HoneyTree_EventScript_Battle {
+    msgbox(HoneyTree_Text_Rustling)
+    special(CreateHoneyTreeWildMon)
+    special(ClearHoneyTree)
+    dowildbattle
+    release
+    end
+}
+
+text HoneyTree_Text_SweetTree {
+    "It's a tree with a sweet aroma\n"
+    "drifting from its bark."
+}
+
+text HoneyTree_Text_AskSlather {
+    "Would you like to slather some\n"
+    "Honey on the tree?"
+}
+
+text HoneyTree_Text_Slathered {
+    "{PLAYER} slathered Honey on the tree.\p"
+    "Maybe a Pokémon will come to lick\n"
+    "it up if you wait a while…"
+}
+
+text HoneyTree_Text_Waiting {
+    "There is Honey slathered on the tree.\p"
+    "Nothing seems to be here yet…"
+}
+
+text HoneyTree_Text_Expired {
+    "The Honey on the tree has dried up…"
+}
+
+text HoneyTree_Text_Rustling {
+    "Something is rustling in the tree!"
+}

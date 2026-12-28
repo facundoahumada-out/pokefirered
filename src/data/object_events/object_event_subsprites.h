@@ -278,6 +278,70 @@ const struct SubspriteTable gObjectEventSpriteOamTables_32x32[] = {
     {2, gObjectEventSpriteOamTable_32x32_4},
 };
 
+// Honey tree: imagen de 48x48 con 16 px transparentes a la izquierda, para que Porymap
+// (que centra el sprite en la casilla) lo muestre alineado a la cuadricula.
+// Solo se dibujan las 4 columnas de tiles con contenido (6 filas de 32x8).
+// La casilla del evento es la esquina inferior IZQUIERDA del arbol (2x3 casillas).
+const struct Subsprite gObjectEventSpriteOamTable_HoneyTree[] = {
+    {
+        .x = -8,
+        .y = -24,
+        .shape = SPRITE_SHAPE(32x8),
+        .size = SPRITE_SIZE(32x8),
+        .tileOffset = 2,
+        .priority = 2
+    },
+    {
+        .x = -8,
+        .y = -16,
+        .shape = SPRITE_SHAPE(32x8),
+        .size = SPRITE_SIZE(32x8),
+        .tileOffset = 8,
+        .priority = 2
+    },
+    {
+        .x = -8,
+        .y = -8,
+        .shape = SPRITE_SHAPE(32x8),
+        .size = SPRITE_SIZE(32x8),
+        .tileOffset = 14,
+        .priority = 2
+    },
+    {
+        .x = -8,
+        .y = 0,
+        .shape = SPRITE_SHAPE(32x8),
+        .size = SPRITE_SIZE(32x8),
+        .tileOffset = 20,
+        .priority = 2
+    },
+    {
+        .x = -8,
+        .y = 8,
+        .shape = SPRITE_SHAPE(32x8),
+        .size = SPRITE_SIZE(32x8),
+        .tileOffset = 26,
+        .priority = 2
+    },
+    {
+        .x = -8,
+        .y = 16,
+        .shape = SPRITE_SHAPE(32x8),
+        .size = SPRITE_SIZE(32x8),
+        .tileOffset = 32,
+        .priority = 2
+    }
+};
+
+const struct SubspriteTable gObjectEventSpriteOamTables_HoneyTree[] = {
+    {6, gObjectEventSpriteOamTable_HoneyTree},
+    {6, gObjectEventSpriteOamTable_HoneyTree},
+    {6, gObjectEventSpriteOamTable_HoneyTree},
+    {6, gObjectEventSpriteOamTable_HoneyTree},
+    {6, gObjectEventSpriteOamTable_HoneyTree},
+    {6, gObjectEventSpriteOamTable_HoneyTree},
+};
+
 const struct Subsprite gObjectEventSpriteOamTable_48x48[] = {
     {
         .x = -24,

@@ -268,6 +268,7 @@ struct RecordMixingGift
 };
 
 #include "constants/game_stat.h"
+#include "constants/honey_tree.h"
 #include "global.fieldmap.h"
 #include "global.berry.h"
 #include "pokemon.h"
@@ -814,7 +815,9 @@ struct SaveBlock1
     /*0x3A18*/ u8 seen2[DEX_FLAGS_NO];
     /*0x3A4C*/ u8 rivalName[PLAYER_NAME_LENGTH + 1];
     /*0x3A54*/ struct FameCheckerSaveData fameChecker[NUM_FAMECHECKER_PERSONS];
-    /*0x3A94*/ u8 unused_3A94[64];
+    /*0x3A94*/ u16 honeyTreeMinute[HONEY_TREE_COUNT]; // Minuto del RTC (modulo 65536) en que llega el Pokemon; ver src/honey_tree.c
+    /*0x3ABE*/ u8 honeyTreeEncounter[HONEY_TREE_COUNT]; // 0 = sin miel; n = miel puesta, saldra el encuentro n-1 de sHoneyTreeEncounters
+    /*0x3AD3*/ u8 unused_3AD3[1];
     /*0x3AD4*/ u8 registeredTexts[UNION_ROOM_KB_ROW_COUNT][21];
     /*0x3BA8*/ struct TrainerNameRecord trainerNameRecords[20];
     /*0x3C98*/ struct DaycareMon route5DayCareMon;
